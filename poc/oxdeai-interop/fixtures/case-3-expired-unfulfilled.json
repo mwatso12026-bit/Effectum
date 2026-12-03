@@ -4,8 +4,8 @@
     "unfulfilled": true
   },
   "keys": {
-    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAX1cwGkJFHz5lUGsUfGRHhJCBbta4vohHQGbnItRhQvc=",
-    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAbPGlyk8UeS8AuNidYFROigimSZ1I2wlrbYqn3aRLFGE="
+    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAVgPFRG2PSI2wLtRH5he9h8odGEXHzhyx/a2XzAM3+s8=",
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAGOcoesqlfAIiXelM6Vy3yDDR/HbWVEWqYtW76PoZWgs="
   },
   "authorization": {
     "auth_id": "auth-case-3",
@@ -14,7 +14,7 @@
     "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "issued_at": 1764400000,
     "expiry": 1764000000,
-    "signature": "YIige7tCtnJvJKY0LgWbxemi4v0GsInAp/n1da1QzWv1u9kcH5EYduXFLAKRFSqw11w7GsRjQKnc/zNQUBamAA=="
+    "signature": "3e2iVqzvgIH11uQk051zZPeCTh82mRwGZVlEfUhlLpgVjQvbvy/rOGw2FCqsCyhux3qALGcZRr5oUFFnKuNbBg=="
   },
   "execution_records": []
 }

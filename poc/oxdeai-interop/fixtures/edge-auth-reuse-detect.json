@@ -5,8 +5,8 @@
     "should_fail_verification": true
   },
   "keys": {
-    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAX1cwGkJFHz5lUGsUfGRHhJCBbta4vohHQGbnItRhQvc=",
-    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAbPGlyk8UeS8AuNidYFROigimSZ1I2wlrbYqn3aRLFGE="
+    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAVgPFRG2PSI2wLtRH5he9h8odGEXHzhyx/a2XzAM3+s8=",
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAGOcoesqlfAIiXelM6Vy3yDDR/HbWVEWqYtW76PoZWgs="
   },
   "authorization": {
     "auth_id": "auth-case-1",
@@ -15,30 +15,30 @@
     "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "issued_at": 1764400000,
     "expiry": 1764408000,
-    "signature": "vEr1dIgI6/5308s5WunszHTO98qmo0rHqjTX2KfvURrPc0yogdWFgdZCkUc5T519DGzxbYeuxkdNMLeRTaAbBA=="
+    "signature": "/VBgkImSYIE9HXQHrompG0wuU1UN8blfpqKBqFLscFxH1122HGM0uULOCiUYtUwfPlAdoFINfd6dIpEwoZIaCg=="
   },
   "execution_records": [
     {
       "record_id": "rec-case-1",
       "auth_id": "auth-case-1",
       "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "executed_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "executed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "outcome": "EXECUTED",
       "started_at": "2026-12-03T12:00:00.000Z",
       "completed_at": "2026-12-03T12:00:01.000Z",
-      "log_root": "074134ac8b6877583385d8e7c392af5612b017548f1e67a51a38e37717e64401",
-      "effectum_signature": "nyWa5bYGqP0MeGgCqmpUKt1OVF40k6dVZ3qiAGM3dZrF/5BY3EqA6JzX3VnPUu+eYENQeqM90dRWrzHdo++jDw=="
+      "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
+      "effectum_signature": "jATUYmhTWf93r5xwusAfM8vy3C1oSyAicB+TVwEl4QCTdwypJqmsGFniZDc2fB8fjwTu0ePsRWhQ3ugQZ9EIDw=="
     },
     {
       "record_id": "rec-reuse-2",
       "auth_id": "auth-case-1",
       "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "executed_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "executed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "outcome": "EXECUTED",
       "started_at": "2026-12-03T12:00:00.000Z",
       "completed_at": "2026-12-03T12:00:01.000Z",
-      "log_root": "074134ac8b6877583385d8e7c392af5612b017548f1e67a51a38e37717e64401",
-      "effectum_signature": "HNcGdAK6hDcJ51YJ/DLvr8+pLzEgA3pSaSxPMUMBh57qFt3qqGoqXh3E6doJI1x5YUs9OEW0y2resh+CAgzIBQ=="
+      "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
+      "effectum_signature": "JbEa7NbM+4r9j8FxypZNb1s0BZo5suGDJ8mc1PePOYogHiSOO+otKgCbQBQcpsJp+/QPpyDRYWB01Vzyum8HDg=="
     }
   ],
   "merkle_entries": [
@@ -46,7 +46,7 @@
       "index": 0,
       "stepId": "step-1",
       "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "stepHash": "074134ac8b6877583385d8e7c392af5612b017548f1e67a51a38e37717e64401",
+      "stepHash": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
       "payload": {
         "stepId": "step-1",
         "effectTag": "demo.effect",
@@ -57,7 +57,7 @@
         "result": {
           "ok": true
         },
-        "stateDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
     }
   ]

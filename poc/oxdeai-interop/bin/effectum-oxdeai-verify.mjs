@@ -22,6 +22,7 @@ async function main() {
       "case-3-expired-unfulfilled.json",
       "edge-indeterminate.json",
       "edge-auth-reuse-detect.json",
+      "edge-digest-mismatch.json",
     ];
     for (const name of names) paths.push(join(fixturesDir, name));
   } else {

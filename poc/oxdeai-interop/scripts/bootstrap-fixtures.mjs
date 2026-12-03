@@ -41,7 +41,8 @@ const keys = {
 mkdirSync(fixturesDir, { recursive: true });
 
 const intentHash = "a".repeat(64);
-const executedDigest = "b".repeat(64);
+const executedDigest = intentHash;
+const tamperedExecutedDigest = "b".repeat(64);
 
 const allowAuth = {
   auth_id: "auth-case-1",
@@ -102,16 +103,6 @@ writeFileSync(
   ),
 );
 
-const denyAuth = {
-  auth_id: "auth-case-2",
-  issuer: "oxdeai-test",
-  decision: "DENY",
-  intent_hash: intentHash,
-  evaluated_at: 1_764_400_100,
-  reasons: ["policy.denied_by_fixture"],
-};
-denyAuth.signature = signPayload(keys.oxdeai_private_pkcs8_base64, denyAuth, "signature");
-
 writeFileSync(
   join(fixturesDir, "case-2-deny.json"),
   JSON.stringify(
@@ -122,7 +113,13 @@ writeFileSync(
         oxdeai_public_spki_base64: keys.oxdeai_public_spki_base64,
         effectum_public_spki_base64: keys.effectum_public_spki_base64,
       },
-      authorization: denyAuth,
+      deny_decision: {
+        decision: "DENY",
+        intent_hash: intentHash,
+        policy_id: "oxdeai-test.policy.demo",
+        reasons: ["policy.denied_by_fixture"],
+        evaluated_at: 1_764_400_100,
+      },
     },
     null,
     2,
@@ -185,6 +182,36 @@ const reuseRecord2 = {
   record_id: "rec-reuse-2",
 };
 reuseRecord2.effectum_signature = signPayload(keys.effectum_private_pkcs8_base64, reuseRecord2, "effectum_signature");
+
+const mismatchRecord = {
+  ...record1,
+  record_id: "rec-digest-mismatch",
+  executed_digest: tamperedExecutedDigest,
+};
+mismatchRecord.effectum_signature = signPayload(
+  keys.effectum_private_pkcs8_base64,
+  mismatchRecord,
+  "effectum_signature",
+);
+
+writeFileSync(
+  join(fixturesDir, "edge-digest-mismatch.json"),
+  JSON.stringify(
+    {
+      case_id: "edge-digest-mismatch",
+      expect: { should_fail_verification: true },
+      keys: {
+        oxdeai_public_spki_base64: keys.oxdeai_public_spki_base64,
+        effectum_public_spki_base64: keys.effectum_public_spki_base64,
+      },
+      authorization: allowAuth,
+      execution_records: [mismatchRecord],
+      merkle_entries: merkleEntries,
+    },
+    null,
+    2,
+  ),
+);
 
 writeFileSync(
   join(fixturesDir, "edge-auth-reuse-detect.json"),

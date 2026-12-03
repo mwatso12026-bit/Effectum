@@ -31,3 +31,10 @@ test("auth reuse fixture fails closed", () => {
   assert.equal(result.ok, false);
   assert.match(result.reason ?? "", /reuse/i);
 });
+
+test("digest mismatch fixture fails closed", () => {
+  const bundle = load("edge-digest-mismatch.json");
+  const result = verifyFixtureBundle(bundle);
+  assert.equal(result.ok, false);
+  assert.match(result.reason ?? "", /executed_digest must equal intent_hash/i);
+});

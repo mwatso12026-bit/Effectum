@@ -38,19 +38,45 @@ function bindingsMatch(authorization, record) {
   return { ok: true };
 }
 
+function verifyDenyDecision(denyDecision) {
+  if (!denyDecision || denyDecision.decision !== "DENY") {
+    return { ok: false, reason: "deny_decision must have decision DENY" };
+  }
+  if (!denyDecision.intent_hash) {
+    return { ok: false, reason: "deny_decision missing intent_hash" };
+  }
+  if (denyDecision.evaluated_at == null) {
+    return { ok: false, reason: "deny_decision missing evaluated_at" };
+  }
+  if (denyDecision.signature != null) {
+    return { ok: false, reason: "DENY decision records must be unsigned" };
+  }
+  return { ok: true };
+}
+
 /** @param {import('./types.js').FixtureBundle} bundle */
 export function verifyFixtureBundle(bundle) {
-  const { case_id, expect, keys, authorization, execution_records, merkle_entries } = bundle;
+  const { case_id, expect, keys, authorization, deny_decision, execution_records, merkle_entries } =
+    bundle;
+
+  if (expect?.deny === true) {
+    const deny = verifyDenyDecision(deny_decision);
+    if (!deny.ok) return { ok: false, case_id, reason: deny.reason };
+    if (execution_records?.length) {
+      return { ok: false, case_id, reason: "DENY must not include execution records" };
+    }
+    return { ok: true, case_id };
+  }
+
+  if (!authorization) {
+    return { ok: false, case_id, reason: "fixture missing authorization" };
+  }
 
   const authSig = verifyOxDeAISignature(authorization, keys.oxdeai_public_spki_base64);
   if (!authSig.ok) return { ok: false, case_id, reason: authSig.reason };
 
   if (authorization.decision === "DENY") {
-    if (execution_records?.length) {
-      return { ok: false, case_id, reason: "DENY must not include execution records" };
-    }
-    if (expect?.deny === true) return { ok: true, case_id };
-    return { ok: false, case_id, reason: "fixture missing expect.deny" };
+    return { ok: false, case_id, reason: "DENY must use deny_decision, not signed authorization" };
   }
 
   if (!execution_records?.length) {
@@ -80,11 +106,14 @@ export function verifyFixtureBundle(bundle) {
     }
     authIds.add(record.auth_id);
 
-    if (record.executed_digest === record.intent_hash && expect?.executed_must_differ_from_intent !== false) {
+    if (
+      record.outcome === "EXECUTED" &&
+      record.executed_digest !== record.intent_hash
+    ) {
       return {
         ok: false,
         case_id,
-        reason: "executed_digest must not echo intent_hash (canonicalization-v1 binding)",
+        reason: "executed_digest must equal intent_hash when outcome is EXECUTED",
       };
     }
   }

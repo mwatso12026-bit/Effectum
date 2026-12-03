@@ -4,18 +4,16 @@
     "deny": true
   },
   "keys": {
-    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAX1cwGkJFHz5lUGsUfGRHhJCBbta4vohHQGbnItRhQvc=",
-    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAbPGlyk8UeS8AuNidYFROigimSZ1I2wlrbYqn3aRLFGE="
+    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAVgPFRG2PSI2wLtRH5he9h8odGEXHzhyx/a2XzAM3+s8=",
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAGOcoesqlfAIiXelM6Vy3yDDR/HbWVEWqYtW76PoZWgs="
   },
-  "authorization": {
-    "auth_id": "auth-case-2",
-    "issuer": "oxdeai-test",
+  "deny_decision": {
     "decision": "DENY",
     "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "evaluated_at": 1764400100,
+    "policy_id": "oxdeai-test.policy.demo",
     "reasons": [
       "policy.denied_by_fixture"
     ],
-    "signature": "RUncyKh9fXpPHiWmvjdZIlBQq7MoNiFeqCf4kelQGyspjtTx+OnApZ9AgZEbYRYlm1RQb+4uyV7WMZzDKBBaCQ=="
+    "evaluated_at": 1764400100
   }
 }

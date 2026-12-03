@@ -1,6 +1,6 @@
 # OxDeAI x Effectum interop PoC (MIT)
 
-Standalone **fixtures** and **offline verifier** for [0xdeai/oxdeal#141](https://github.com/0xdeai/oxdeal/discussions/141).
+Standalone **fixtures** and **offline verifier** for [OxDeAI discussion #441](https://github.com/orgs/oxdeai/discussions/441).
 
 - Does **not** require Effectum Pro.
 - Validates Ed25519-signed OxDeAI `AuthorizationV1`, Effectum execution records, Merkle chain head (`log_root`), and `auth_id` / `intent_hash` bindings.
@@ -22,13 +22,11 @@ npm test
 
 `fixtures/keys.TEST-ONLY.json` is for dev regeneration only — do not use those keys in production.
 
-## Schema (summary)
+## Schema
 
-**Authorization (OxDeAI):** `auth_id`, `issuer`, `decision`, `intent_hash`, `issued_at` / `expiry` or `evaluated_at`, `signature`.
+See [docs/SCHEMA.md](./docs/SCHEMA.md) for ALLOW / unsigned DENY / execution record fields, optional OxDeAI attributes, and Case 1 `executed_digest` binding.
 
-**Execution record (Effectum PoC):** `record_id`, `auth_id`, `intent_hash`, `executed_digest`, `outcome`, timestamps, `log_root`, `effectum_signature`.
-
-**Cases:** see `fixtures/case-*.json` and `edge-*.json`.
+**Cases:** `fixtures/case-*.json` and `fixtures/edge-*.json` (including negative edges for auth reuse and digest mismatch).
 
 ## CI
 
