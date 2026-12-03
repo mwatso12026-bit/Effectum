@@ -1,0 +1,20 @@
+{
+  "case_id": "case-3-expired-unfulfilled",
+  "expect": {
+    "unfulfilled": true
+  },
+  "keys": {
+    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAVgPFRG2PSI2wLtRH5he9h8odGEXHzhyx/a2XzAM3+s8=",
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAGOcoesqlfAIiXelM6Vy3yDDR/HbWVEWqYtW76PoZWgs="
+  },
+  "authorization": {
+    "auth_id": "auth-case-3",
+    "issuer": "oxdeai-test",
+    "decision": "ALLOW",
+    "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "issued_at": 1764400000,
+    "expiry": 1764000000,
+    "signature": "3e2iVqzvgIH11uQk051zZPeCTh82mRwGZVlEfUhlLpgVjQvbvy/rOGw2FCqsCyhux3qALGcZRr5oUFFnKuNbBg=="
+  },
+  "execution_records": []
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "case-2-deny",
+  "expect": {
+    "deny": true
+  },
+  "keys": {
+    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAVgPFRG2PSI2wLtRH5he9h8odGEXHzhyx/a2XzAM3+s8=",
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAGOcoesqlfAIiXelM6Vy3yDDR/HbWVEWqYtW76PoZWgs="
+  },
+  "deny_decision": {
+    "decision": "DENY",
+    "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_id": "oxdeai-test.policy.demo",
+    "reasons": [
+      "policy.denied_by_fixture"
+    ],
+    "evaluated_at": 1764400100
+  }
+}
