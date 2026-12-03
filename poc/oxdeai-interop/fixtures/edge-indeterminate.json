@@ -1,0 +1,52 @@
+{
+  "case_id": "edge-indeterminate",
+  "expect": {
+    "outcome": "INDETERMINATE"
+  },
+  "keys": {
+    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAX1cwGkJFHz5lUGsUfGRHhJCBbta4vohHQGbnItRhQvc=",
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAbPGlyk8UeS8AuNidYFROigimSZ1I2wlrbYqn3aRLFGE="
+  },
+  "authorization": {
+    "auth_id": "auth-edge-indeterminate",
+    "issuer": "oxdeai-test",
+    "decision": "ALLOW",
+    "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "issued_at": 1764400000,
+    "expiry": 1764408000,
+    "signature": "+a0Mox2hGIN0sKlX3Vo+tz9TZiqzR09DzXrMElH2bvkSgFNNx4aWM1Ii2VIKAQwESVBr1ujjYVwNozs6VTBoCA=="
+  },
+  "execution_records": [
+    {
+      "record_id": "rec-indeterminate",
+      "auth_id": "auth-edge-indeterminate",
+      "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "executed_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "outcome": "INDETERMINATE",
+      "started_at": "2026-12-03T12:00:00.000Z",
+      "completed_at": null,
+      "log_root": "074134ac8b6877583385d8e7c392af5612b017548f1e67a51a38e37717e64401",
+      "effectum_signature": "KRcecAMDIndrZbL1JRVk4Uwjq/ALJkUvNiv7ugni6rwCpwXGXRkdHpCEr1POwHr9vkrKvQT/GNz2Cc3CNDkkBA=="
+    }
+  ],
+  "merkle_entries": [
+    {
+      "index": 0,
+      "stepId": "step-1",
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "stepHash": "074134ac8b6877583385d8e7c392af5612b017548f1e67a51a38e37717e64401",
+      "payload": {
+        "stepId": "step-1",
+        "effectTag": "demo.effect",
+        "request": {
+          "action": "canonicalization-v1",
+          "n": 1
+        },
+        "result": {
+          "ok": true
+        },
+        "stateDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ]
+}

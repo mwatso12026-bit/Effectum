@@ -42,7 +42,6 @@
     "url": "https://github.com/mwatso12026-bit/Effectum/issues"
   },
   "dependencies": {
-    "@effectumcore/effectum": "^0.1.2",
     "@modelcontextprotocol/sdk": "^1.0.0"
   },
   "devDependencies": {

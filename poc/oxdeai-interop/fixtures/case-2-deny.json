@@ -1,0 +1,21 @@
+{
+  "case_id": "case-2-deny",
+  "expect": {
+    "deny": true
+  },
+  "keys": {
+    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAX1cwGkJFHz5lUGsUfGRHhJCBbta4vohHQGbnItRhQvc=",
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAbPGlyk8UeS8AuNidYFROigimSZ1I2wlrbYqn3aRLFGE="
+  },
+  "authorization": {
+    "auth_id": "auth-case-2",
+    "issuer": "oxdeai-test",
+    "decision": "DENY",
+    "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "evaluated_at": 1764400100,
+    "reasons": [
+      "policy.denied_by_fixture"
+    ],
+    "signature": "RUncyKh9fXpPHiWmvjdZIlBQq7MoNiFeqCf4kelQGyspjtTx+OnApZ9AgZEbYRYlm1RQb+4uyV7WMZzDKBBaCQ=="
+  }
+}
