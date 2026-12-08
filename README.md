@@ -199,6 +199,16 @@ npm run mcp
 
 Point Cursor, Claude Desktop, or any MCP client at the stdio process. No accounts and no network are required for the mock tools.
 
+## OxDeAI interop (MIT conformance loop)
+
+[`poc/oxdeai-interop/`](poc/oxdeai-interop/) is an offline verifier for [OxDeAI #441](https://github.com/oxdeai/oxdeai/discussions/441): `AuthorizationV1`, execution records, vendored `canonicalization-v1` vectors, fail-closed CLI. CI re-runs the full fixture suite and a temporal matrix on every PR.
+
+```bash
+cd poc/oxdeai-interop && npm install && npm test && npm run verify:temporal-matrix
+```
+
+**Free = standards-shaped proof on fixtures.** **[Effectum Pro](https://effectum-pro.com)** = Merkle integrity, spot replay, and tamper detection on **your** agent logs ([report](poc/oxdeai-interop/docs/OXDEAI-EFFECTUM-REPORT.md)).
+
 ## Verification status
 
 We try to be exact about what is and isn't proven:

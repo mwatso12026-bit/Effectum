@@ -5,11 +5,14 @@
   "type": "module",
   "license": "MIT",
   "bin": {
-    "effectum-oxdeai-verify": "./bin/effectum-oxdeai-verify.mjs"
+    "effectum-oxdeai-verify": "./bin/effectum-oxdeai-verify.mjs",
+    "effectum-audit-lite": "./bin/effectum-audit-lite.mjs"
   },
   "scripts": {
     "test": "node --test test/**/*.test.mjs",
     "verify:fixtures": "node bin/effectum-oxdeai-verify.mjs --all",
+    "verify:temporal-matrix": "node scripts/verify-temporal-matrix.mjs",
+    "audit-lite": "node bin/effectum-audit-lite.mjs",
     "bootstrap-fixtures": "node scripts/bootstrap-fixtures.mjs"
   },
   "engines": {
