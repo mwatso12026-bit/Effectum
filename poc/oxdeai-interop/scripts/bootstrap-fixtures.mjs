@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { generateKeyPairSync, createPrivateKey, sign } from "node:crypto";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { canonicalJSON } from "../src/canonical-json.mjs";
@@ -10,6 +11,7 @@ const fixturesDir = join(__dirname, "../fixtures");
 
 const oxdeai = generateKeyPairSync("ed25519");
 const effectum = generateKeyPairSync("ed25519");
+const untrustedRuntime = generateKeyPairSync("ed25519");
 
 function exportSpki(keypair) {
   return keypair.publicKey.export({ format: "der", type: "spki" }).toString("base64");
@@ -32,10 +34,12 @@ function signPayload(privatePkcs8Base64, payloadObj, fieldToOmit) {
 }
 
 const keys = {
-  oxdeai_public_spki_base64: exportSpki(oxdeai),
-  effectum_public_spki_base64: exportSpki(effectum),
+  issuer_public_spki_base64: exportSpki(oxdeai),
+  runtime_public_spki_base64: exportSpki(effectum),
   oxdeai_private_pkcs8_base64: exportPkcs8(oxdeai),
   effectum_private_pkcs8_base64: exportPkcs8(effectum),
+  untrusted_runtime_public_spki_base64: exportSpki(untrustedRuntime),
+  untrusted_runtime_private_pkcs8_base64: exportPkcs8(untrustedRuntime),
 };
 
 mkdirSync(fixturesDir, { recursive: true });
@@ -43,16 +47,28 @@ mkdirSync(fixturesDir, { recursive: true });
 const intentHash = "a".repeat(64);
 const executedDigest = intentHash;
 const tamperedExecutedDigest = "b".repeat(64);
+const stateHash = "c".repeat(64);
 
-const allowAuth = {
-  auth_id: "auth-case-1",
+const authBase = {
   issuer: "oxdeai-test",
+  audience: "effectum-runtime-poc",
   decision: "ALLOW",
   intent_hash: intentHash,
+  state_hash: stateHash,
+  policy_id: "oxdeai-test.policy.demo",
   issued_at: 1_764_400_000,
   expiry: 1_764_408_000,
+  kid: "oxdeai-test-kid-1",
+  nonce: "nonce-allow-base",
 };
-allowAuth.signature = signPayload(keys.oxdeai_private_pkcs8_base64, allowAuth, "signature");
+
+function signedAllow(overrides) {
+  const authorization = { ...authBase, ...overrides };
+  authorization.signature = signPayload(keys.oxdeai_private_pkcs8_base64, authorization, "signature");
+  return authorization;
+}
+
+const allowAuth = signedAllow({ auth_id: "auth-case-1", nonce: "nonce-case-1" });
 
 const stepPayload = {
   stepId: "step-1",
@@ -72,28 +88,33 @@ const merkleEntries = [
   },
 ];
 
-const record1 = {
-  record_id: "rec-case-1",
-  auth_id: allowAuth.auth_id,
-  intent_hash: intentHash,
-  executed_digest: executedDigest,
-  outcome: "EXECUTED",
-  started_at: "2026-12-03T12:00:00.000Z",
-  completed_at: "2026-12-03T12:00:01.000Z",
-  log_root: stepHash,
-};
-record1.effectum_signature = signPayload(keys.effectum_private_pkcs8_base64, record1, "effectum_signature");
+function signedRecord(record, privatePkcs8Base64) {
+  const copy = { ...record };
+  copy.effectum_signature = signPayload(privatePkcs8Base64, copy, "effectum_signature");
+  return copy;
+}
+
+const record1 = signedRecord(
+  {
+    record_id: "rec-case-1",
+    auth_id: allowAuth.auth_id,
+    intent_hash: intentHash,
+    executed_digest: executedDigest,
+    outcome: "EXECUTED",
+    started_at: "2026-12-03T12:00:00.000Z",
+    completed_at: "2026-12-03T12:00:01.000Z",
+    log_root: stepHash,
+  },
+  keys.effectum_private_pkcs8_base64,
+);
 
 writeFileSync(
   join(fixturesDir, "case-1-executed.json"),
   JSON.stringify(
     {
       case_id: "case-1-executed",
+      at: 1_764_400_100,
       expect: { outcome: "EXECUTED" },
-      keys: {
-        oxdeai_public_spki_base64: keys.oxdeai_public_spki_base64,
-        effectum_public_spki_base64: keys.effectum_public_spki_base64,
-      },
       authorization: allowAuth,
       execution_records: [record1],
       merkle_entries: merkleEntries,
@@ -109,10 +130,6 @@ writeFileSync(
     {
       case_id: "case-2-deny",
       expect: { deny: true },
-      keys: {
-        oxdeai_public_spki_base64: keys.oxdeai_public_spki_base64,
-        effectum_public_spki_base64: keys.effectum_public_spki_base64,
-      },
       deny_decision: {
         decision: "DENY",
         intent_hash: intentHash,
@@ -126,19 +143,20 @@ writeFileSync(
   ),
 );
 
-const expiredAuth = { ...allowAuth, auth_id: "auth-case-3", expiry: 1_764_000_000 };
-expiredAuth.signature = signPayload(keys.oxdeai_private_pkcs8_base64, expiredAuth, "signature");
+const expiredAuth = signedAllow({
+  auth_id: "auth-case-3",
+  nonce: "nonce-case-3",
+  issued_at: 1_764_000_000,
+  expiry: 1_764_008_000,
+});
 
 writeFileSync(
   join(fixturesDir, "case-3-expired-unfulfilled.json"),
   JSON.stringify(
     {
       case_id: "case-3-expired-unfulfilled",
+      at: 1_764_010_000,
       expect: { unfulfilled: true },
-      keys: {
-        oxdeai_public_spki_base64: keys.oxdeai_public_spki_base64,
-        effectum_public_spki_base64: keys.effectum_public_spki_base64,
-      },
       authorization: expiredAuth,
       execution_records: [],
     },
@@ -147,27 +165,45 @@ writeFileSync(
   ),
 );
 
-const indetAuth = { ...allowAuth, auth_id: "auth-edge-indeterminate" };
-const indetRecord = {
-  ...record1,
-  record_id: "rec-indeterminate",
-  auth_id: indetAuth.auth_id,
-  outcome: "INDETERMINATE",
-  completed_at: null,
-};
-indetAuth.signature = signPayload(keys.oxdeai_private_pkcs8_base64, indetAuth, "signature");
-indetRecord.effectum_signature = signPayload(keys.effectum_private_pkcs8_base64, indetRecord, "effectum_signature");
+const pendingAuth = signedAllow({
+  auth_id: "auth-case-pending",
+  nonce: "nonce-case-pending",
+});
+
+writeFileSync(
+  join(fixturesDir, "case-pending.json"),
+  JSON.stringify(
+    {
+      case_id: "case-pending",
+      at: 1_764_400_100,
+      expect: { pending: true },
+      authorization: pendingAuth,
+      execution_records: [],
+    },
+    null,
+    2,
+  ),
+);
+
+const indetAuth = signedAllow({ auth_id: "auth-edge-indeterminate", nonce: "nonce-indet" });
+const indetRecord = signedRecord(
+  {
+    ...record1,
+    record_id: "rec-indeterminate",
+    auth_id: indetAuth.auth_id,
+    outcome: "INDETERMINATE",
+    completed_at: null,
+  },
+  keys.effectum_private_pkcs8_base64,
+);
 
 writeFileSync(
   join(fixturesDir, "edge-indeterminate.json"),
   JSON.stringify(
     {
       case_id: "edge-indeterminate",
+      at: 1_764_400_100,
       expect: { outcome: "INDETERMINATE" },
-      keys: {
-        oxdeai_public_spki_base64: keys.oxdeai_public_spki_base64,
-        effectum_public_spki_base64: keys.effectum_public_spki_base64,
-      },
       authorization: indetAuth,
       execution_records: [indetRecord],
       merkle_entries: merkleEntries,
@@ -177,21 +213,18 @@ writeFileSync(
   ),
 );
 
-const reuseRecord2 = {
-  ...record1,
-  record_id: "rec-reuse-2",
-};
-reuseRecord2.effectum_signature = signPayload(keys.effectum_private_pkcs8_base64, reuseRecord2, "effectum_signature");
-
-const mismatchRecord = {
-  ...record1,
-  record_id: "rec-digest-mismatch",
-  executed_digest: tamperedExecutedDigest,
-};
-mismatchRecord.effectum_signature = signPayload(
+const reuseRecord2 = signedRecord(
+  { ...record1, record_id: "rec-reuse-2" },
   keys.effectum_private_pkcs8_base64,
-  mismatchRecord,
-  "effectum_signature",
+);
+
+const mismatchRecord = signedRecord(
+  {
+    ...record1,
+    record_id: "rec-digest-mismatch",
+    executed_digest: tamperedExecutedDigest,
+  },
+  keys.effectum_private_pkcs8_base64,
 );
 
 writeFileSync(
@@ -199,11 +232,8 @@ writeFileSync(
   JSON.stringify(
     {
       case_id: "edge-digest-mismatch",
+      at: 1_764_400_100,
       expect: { should_fail_verification: true },
-      keys: {
-        oxdeai_public_spki_base64: keys.oxdeai_public_spki_base64,
-        effectum_public_spki_base64: keys.effectum_public_spki_base64,
-      },
       authorization: allowAuth,
       execution_records: [mismatchRecord],
       merkle_entries: merkleEntries,
@@ -218,14 +248,48 @@ writeFileSync(
   JSON.stringify(
     {
       case_id: "edge-auth-reuse-detect",
+      at: 1_764_400_100,
       expect: { allow_auth_reuse: false, should_fail_verification: true },
-      keys: {
-        oxdeai_public_spki_base64: keys.oxdeai_public_spki_base64,
-        effectum_public_spki_base64: keys.effectum_public_spki_base64,
-      },
       authorization: allowAuth,
       execution_records: [record1, reuseRecord2],
       merkle_entries: merkleEntries,
+    },
+    null,
+    2,
+  ),
+);
+
+const untrustedRecord = signedRecord(
+  { ...record1, record_id: "rec-untrusted-runtime" },
+  keys.untrusted_runtime_private_pkcs8_base64,
+);
+
+writeFileSync(
+  join(fixturesDir, "case-untrusted-runtime-key.json"),
+  JSON.stringify(
+    {
+      case_id: "case-untrusted-runtime-key",
+      at: 1_764_400_100,
+      expect: { should_fail_verification: true },
+      keys: {
+        effectum_public_spki_base64: keys.untrusted_runtime_public_spki_base64,
+      },
+      authorization: allowAuth,
+      execution_records: [untrustedRecord],
+      merkle_entries: merkleEntries,
+    },
+    null,
+    2,
+  ),
+);
+
+writeFileSync(
+  join(fixturesDir, "trusted-keys.public.json"),
+  JSON.stringify(
+    {
+      note: "Trusted verification keys for PoC fixtures (public only).",
+      issuer_public_spki_base64: keys.issuer_public_spki_base64,
+      runtime_public_spki_base64: keys.runtime_public_spki_base64,
     },
     null,
     2,
@@ -238,6 +302,35 @@ writeFileSync(
     {
       warning: "Test keys for regenerating fixtures only. Do not use in production.",
       ...keys,
+    },
+    null,
+    2,
+  ),
+);
+
+const fixtureNames = readdirSync(fixturesDir)
+  .filter((name) => name.endsWith(".json") && !name.includes("TEST-ONLY"))
+  .sort();
+const manifest = {};
+for (const name of fixtureNames) {
+  const body = readFileSync(join(fixturesDir, name), "utf8");
+  manifest[name] = createHash("sha256").update(body, "utf8").digest("hex");
+}
+
+writeFileSync(
+  join(__dirname, "../vector-pin.json"),
+  JSON.stringify(
+    {
+      oxdeai_repository: "https://github.com/oxdeai/oxdeai",
+      oxdeai_commit: "e288167",
+      references: {
+        effectum_discussion: "https://github.com/oxdeai/oxdeai/discussions/441",
+        canonicalization_vectors: "https://github.com/oxdeai/oxdeai/issues/435",
+        oxdeai_normative_fixtures_pr: "https://github.com/oxdeai/oxdeai/pull/15",
+      },
+      sync_notes:
+        "Re-pin oxdeai_commit when canonicalization-v1.json or normative execution fixtures change on oxdeai main; diff fixtures against oxdeai pull/15.",
+      fixture_manifest_sha256: manifest,
     },
     null,
     2,
