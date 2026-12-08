@@ -1,6 +1,6 @@
 # OxDeAI integration (MIT)
 
-Effectum publishes an **offline, zero-dependency verifier** and fixtures aligned with [OxDeAI discussion #441](https://github.com/oxdeai/oxdeai/discussions/441). OxDeAI’s normative spec index and vector suites live on [`oxdeai/oxdeai` `main`](https://github.com/oxdeai/oxdeai/blob/main/SPEC.md).
+Effectum publishes an **offline, zero-dependency verifier** and fixtures aligned with [OxDeAI discussion #441](https://github.com/oxdeai/oxdeai/discussions/441). The PoC **passes the OxDeAI `canonicalization-v1` vectors pinned at `86e05068`** (`poc/oxdeai-interop/vector-pin.json`). OxDeAI’s normative spec index and vector suites live on [`oxdeai/oxdeai` `main`](https://github.com/oxdeai/oxdeai/blob/main/SPEC.md).
 
 ## What’s in this repo (free)
 

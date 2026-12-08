@@ -1,6 +1,6 @@
 # Integrations — get visible, get adopted
 
-Effectum is designed to sit next to tools teams already use: **npm**, **MCP**, **OxDeAI-shaped authorization**, and (when you need production proof) **[Effectum Pro](https://effectum-pro.com)**.
+Effectum is designed to sit next to tools teams already use: **npm**, **MCP**, **OxDeAI `canonicalization-v1` vectors (pinned at `86e05068`)**, and (when you need production proof) **[Effectum Pro](https://effectum-pro.com)**.
 
 ## Quick map
 
