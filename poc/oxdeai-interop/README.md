@@ -2,7 +2,10 @@
 
 Standalone **fixtures** and **offline verifier** for [OxDeAI discussion #441](https://github.com/oxdeai/oxdeai/discussions/441).
 
-[![OxDeAI interop conformance](https://img.shields.io/badge/OxDeAI-interop%20PoC-441-red?style=flat-square)](https://github.com/oxdeai/oxdeai/discussions/441) · [Report for OxDeAI & Pro positioning](./docs/OXDEAI-EFFECTUM-REPORT.md)
+[![OxDeAI PoC verify](https://github.com/mwatso12026-bit/Effectum/actions/workflows/oxdeai-poc-verify.yml/badge.svg)](https://github.com/mwatso12026-bit/Effectum/actions/workflows/oxdeai-poc-verify.yml)
+[![OxDeAI discussion #441](https://img.shields.io/badge/OxDeAI-%23441-red?style=flat-square)](https://github.com/oxdeai/oxdeai/discussions/441)
+
+[Report for OxDeAI & Pro positioning](./docs/OXDEAI-EFFECTUM-REPORT.md) · OxDeAI normative spec index is on [`oxdeai/oxdeai` `main`](https://github.com/oxdeai/oxdeai/blob/main/SPEC.md) ([docs PR `#15`](https://github.com/oxdeai/oxdeai/pull/15), merged).
 
 - Does **not** require Effectum Pro.
 - Validates Ed25519-signed OxDeAI `AuthorizationV1`, Effectum execution records, Merkle chain head (`log_root`), and `auth_id` / `intent_hash` bindings.

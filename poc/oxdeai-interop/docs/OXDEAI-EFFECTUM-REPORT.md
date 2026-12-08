@@ -22,7 +22,7 @@ OxDeAI is standardizing **execution-time authorization** and **canonical, cross-
 2. Negative fixtures (untrusted runtime key, digest mismatch, auth reuse) fail closed.
 3. We pin upstream commit and vector checksums so drift is visible.
 
-We are not claiming full `authorization-precedence-v1` or PEP corpus coverage — this PoC is the **Effectum execution-record binding** slice of #441.
+We are not claiming full `authorization-precedence-v1` or PEP corpus coverage — this PoC is the **Effectum execution-record binding** slice of #441. OxDeAI’s normative spec index and vector harnesses already live on [`oxdeai/oxdeai` `main`](https://github.com/oxdeai/oxdeai/blob/main/SPEC.md) ([`docs: stabilize spec status…` #15](https://github.com/oxdeai/oxdeai/pull/15), merged); our next alignment work is matching those conventions, not waiting on that PR.
 
 ## Effectum Pro vs free (honest line)
 
