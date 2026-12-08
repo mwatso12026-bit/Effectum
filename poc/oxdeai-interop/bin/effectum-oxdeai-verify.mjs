@@ -23,18 +23,23 @@ const ALL_FIXTURES = [
 
 function printUsage() {
   console.error(`Usage:
-  effectum-oxdeai-verify [--all | <fixture.json>...]
+  effectum-oxdeai-verify --all
     [--trusted-keys <path>] [--issuer-pubkey <path|pem|b64>]
-    [--runtime-pubkey <path|pem|b64>] [--at <unix_seconds>]`);
+    [--runtime-pubkey <path|pem|b64>] [--at <unix_seconds>]
+
+  effectum-oxdeai-verify <fixture.json>...
+    --trusted-keys <path> | (--issuer-pubkey ... [--runtime-pubkey ...])
+    --at <unix_seconds>`);
 }
 
 function parseArgs(argv) {
   const paths = [];
   let all = false;
-  let trustedKeysPath = defaultTrustedKeys;
+  let trustedKeysPath;
   let issuerPubkeyArg;
   let runtimePubkeyArg;
   let atOverride;
+  let sawTrustedKeysOpt = false;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -44,6 +49,7 @@ function parseArgs(argv) {
     }
     if (arg === "--trusted-keys") {
       trustedKeysPath = resolve(argv[++i]);
+      sawTrustedKeysOpt = true;
       continue;
     }
     if (arg === "--issuer-pubkey") {
@@ -69,9 +75,12 @@ function parseArgs(argv) {
 
   if (all) {
     for (const name of ALL_FIXTURES) paths.push(join(fixturesDir, name));
+    if (!trustedKeysPath && !sawTrustedKeysOpt) {
+      trustedKeysPath = defaultTrustedKeys;
+    }
   }
 
-  return { paths, trustedKeysPath, issuerPubkeyArg, runtimePubkeyArg, atOverride };
+  return { paths, all, trustedKeysPath, issuerPubkeyArg, runtimePubkeyArg, atOverride };
 }
 
 async function loadFixture(path) {
@@ -79,9 +88,12 @@ async function loadFixture(path) {
   return parseJsonStrict(raw);
 }
 
-async function loadTrustedKeys(path, issuerPubkeyArg, runtimePubkeyArg) {
-  const trustedRaw = await readFile(path, "utf8");
-  const trustedKeys = JSON.parse(trustedRaw);
+async function loadTrustedKeys(trustedKeysPath, issuerPubkeyArg, runtimePubkeyArg) {
+  let trustedKeys = {};
+  if (trustedKeysPath) {
+    const trustedRaw = await readFile(trustedKeysPath, "utf8");
+    trustedKeys = JSON.parse(trustedRaw);
+  }
   const issuerPubkeySpkiBase64 = issuerPubkeyArg
     ? await loadPubkeySpkiBase64(issuerPubkeyArg)
     : trustedKeys.issuer_public_spki_base64 ?? trustedKeys.oxdeai_public_spki_base64;
@@ -91,10 +103,23 @@ async function loadTrustedKeys(path, issuerPubkeyArg, runtimePubkeyArg) {
   return { trustedKeys, issuerPubkeySpkiBase64, runtimePubkeySpkiBase64 };
 }
 
+function requireTrustOutsideAll(config) {
+  if (config.all) return;
+  if (!config.trustedKeysPath && !config.issuerPubkeyArg && !config.runtimePubkeyArg) {
+    throw new Error(
+      "trusted keys required outside --all: pass --trusted-keys and/or --issuer-pubkey / --runtime-pubkey",
+    );
+  }
+  if (config.atOverride === undefined) {
+    throw new Error("--at <unix_seconds> is required outside --all");
+  }
+}
+
 async function main() {
   let config;
   try {
     config = parseArgs(process.argv.slice(2));
+    requireTrustOutsideAll(config);
   } catch (err) {
     console.error(err.message);
     printUsage();
@@ -106,17 +131,35 @@ async function main() {
     process.exit(2);
   }
 
-  const { trustedKeys, issuerPubkeySpkiBase64, runtimePubkeySpkiBase64 } = await loadTrustedKeys(
-    config.trustedKeysPath,
-    config.issuerPubkeyArg,
-    config.runtimePubkeyArg,
-  );
+  let trustedKeys;
+  let issuerPubkeySpkiBase64;
+  let runtimePubkeySpkiBase64;
+  try {
+    ({ trustedKeys, issuerPubkeySpkiBase64, runtimePubkeySpkiBase64 } = await loadTrustedKeys(
+      config.trustedKeysPath,
+      config.issuerPubkeyArg,
+      config.runtimePubkeyArg,
+    ));
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
+
+  if (!config.all && !issuerPubkeySpkiBase64 && !runtimePubkeySpkiBase64) {
+    console.error("missing trusted issuer/runtime keys after loading trust inputs");
+    process.exit(2);
+  }
 
   let failed = 0;
   for (const path of config.paths) {
     const bundle = await loadFixture(path);
     const expectFail = bundle.expect?.should_fail_verification === true;
-    const at = config.atOverride ?? bundle.at;
+    const at = config.all ? (config.atOverride ?? bundle.at) : config.atOverride;
+    if (config.all && at == null && bundle.expect?.deny !== true) {
+      console.error(`FAIL ${bundle.case_id ?? path}: fixture missing at timestamp (${path})`);
+      failed += 1;
+      continue;
+    }
     const result = verifyFixtureBundle(bundle, {
       at,
       issuerPubkeySpkiBase64,

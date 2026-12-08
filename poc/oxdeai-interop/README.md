@@ -3,45 +3,55 @@
 Standalone **fixtures** and **offline verifier** for [OxDeAI discussion #441](https://github.com/oxdeai/oxdeai/discussions/441).
 
 - Does **not** require Effectum Pro.
-- Validates Ed25519-signed OxDeAI `AuthorizationV1`, Effectum execution records, Merkle chain head (`log_root`), temporal state (`at`), and `auth_id` / `intent_hash` bindings.
-- Uses external trusted keys (`--issuer-pubkey`, `--runtime-pubkey`, or `fixtures/trusted-keys.public.json`); never trusts runtime keys embedded only inside a bundle (`case-untrusted-runtime-key`).
-- Implements `canonicalization-v1` rules aligned with [oxdeai/oxdeai#435](https://github.com/oxdeai/oxdeai/issues/435).
+- Validates Ed25519-signed OxDeAI `AuthorizationV1`, Effectum execution records, Merkle chain head (`log_root`), and `auth_id` / `intent_hash` bindings.
+- **Runtime verifier stays zero-dependency** (no npm `dependencies`). Dev-only `@oxdeai/core` signs ALLOW fixtures during `npm run bootstrap-fixtures`.
+- Uses external trusted keys; never trusts runtime keys embedded only inside a bundle (`case-untrusted-runtime-key`).
+- Implements `canonicalization-v1` aligned with vendored [OxDeAI vectors](./vendor/canonicalization-v1.json) ([#435](https://github.com/oxdeai/oxdeai/issues/435)).
 
 ## Quick start
 
 ```bash
 cd poc/oxdeai-interop
+npm install
 npm test
 node bin/effectum-oxdeai-verify.mjs --all
 ```
 
-Deterministic clock (global override):
+`--all` loads `fixtures/trusted-keys.public.json` and each fixture's `at` timestamp automatically.
+
+## Single-fixture verification (fail-closed)
+
+Outside `--all`, trusted keys and `--at` are **required**:
 
 ```bash
-node bin/effectum-oxdeai-verify.mjs fixtures/case-3-expired-unfulfilled.json --at 1764010000
+node bin/effectum-oxdeai-verify.mjs fixtures/case-1-executed.json --at 1764400100
+# fails: missing trusted keys
+
+node bin/effectum-oxdeai-verify.mjs fixtures/case-1-executed.json --trusted-keys fixtures/trusted-keys.public.json
+# fails: missing --at
+
+node bin/effectum-oxdeai-verify.mjs fixtures/case-1-executed.json \
+  --trusted-keys fixtures/trusted-keys.public.json --at 1764400100
+# passes
 ```
 
-## Regenerate fixtures (deterministic keys in `keys.TEST-ONLY.json`)
+## Regenerate fixtures
 
 ```bash
 npm run bootstrap-fixtures
 npm test
 ```
 
-`fixtures/keys.TEST-ONLY.json` is for dev regeneration only — do not use those keys in production.
-
-Public verification keys: `fixtures/trusted-keys.public.json`.
+`fixtures/keys.TEST-ONLY.json` is dev-only. Public verification keys: `fixtures/trusted-keys.public.json`.
 
 ## Vector pinning
 
-[`vector-pin.json`](./vector-pin.json) pins the referenced `oxdeai` commit (`e288167` baseline used across independent verifier work), links to [#435](https://github.com/oxdeai/oxdeai/issues/435) canonicalization vectors and [oxdeai PR #15](https://github.com/oxdeai/oxdeai/pull/15) normative fixtures. Re-run `npm run bootstrap-fixtures` to refresh per-fixture SHA-256 entries after fixture edits.
+[`vector-pin.json`](./vector-pin.json) pins the upstream `oxdeai` commit and SHA-256 of `docs/spec/test-vectors/canonicalization-v1.json`. CI runs every vendored vector in `npm test`.
 
 ## Schema
 
-See [docs/SCHEMA.md](./docs/SCHEMA.md) for ALLOW / unsigned DENY / execution record fields and `AuthorizationV1` verification inputs.
-
-**Cases:** `fixtures/case-*.json` and `fixtures/edge-*.json` (including negative edges for auth reuse, digest mismatch, and untrusted runtime keys).
+See [docs/SCHEMA.md](./docs/SCHEMA.md).
 
 ## CI
 
-Root workflow `.github/workflows/oxdeai-poc-verify.yml` runs `npm test` in this directory on every PR.
+`.github/workflows/oxdeai-poc-verify.yml` runs `npm install` and `npm test` in this directory on every PR.

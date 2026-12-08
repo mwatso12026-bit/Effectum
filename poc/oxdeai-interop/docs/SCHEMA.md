@@ -19,9 +19,10 @@ Ed25519-signed artifact verified against a **trusted issuer public key** supplie
 | `expiry` | number | Unix seconds (safe integer) |
 | `kid` | string | Issuer key id |
 | `nonce` | string | Replay-resistant nonce |
-| `signature` | string (base64) | Ed25519 over `canonicalization-v1` JSON of all other fields |
+| `alg` | `"Ed25519"` | Signature algorithm |
+| `signature` | string (base64) | Ed25519 over `OXDEAI_AUTH_V1` domain + `canonicalization-v1` signing payload |
 
-Verifier clock: each fixture sets `at` (unix seconds). CLI `--at` overrides for deterministic expiry / pending checks.
+Verifier clock: each **test fixture** includes `at` (unix seconds) for `--all` runs only. Single-fixture CLI runs must pass explicit `--at`; bundles must not supply their own evaluation clock to the verifier.
 
 ## DENY decision record (unsigned)
 

@@ -1,6 +1,7 @@
 import { canonicalJSON } from "./canonical-json.mjs";
 import { verifyEd25519 } from "./crypto-ed25519.mjs";
 import { verifyMerkleChain } from "./merkle.mjs";
+import { verifyOxDeAIAuthorizationSignature } from "./oxdeai-auth-signature.mjs";
 
 const AUTH_REQUIRED = [
   "auth_id",
@@ -12,6 +13,7 @@ const AUTH_REQUIRED = [
   "policy_id",
   "issued_at",
   "expiry",
+  "alg",
   "kid",
   "nonce",
   "signature",
@@ -21,16 +23,6 @@ function stripField(obj, field) {
   const copy = { ...obj };
   delete copy[field];
   return copy;
-}
-
-function verifyOxDeAISignature(authorization, publicKeySpkiBase64) {
-  const payload = stripField(authorization, "signature");
-  const message = canonicalJSON(payload);
-  if (!authorization.signature) {
-    return { ok: false, reason: "authorization missing signature" };
-  }
-  const valid = verifyEd25519(publicKeySpkiBase64, message, authorization.signature);
-  return valid ? { ok: true } : { ok: false, reason: "invalid OxDeAI authorization signature" };
 }
 
 function verifyEffectumRecordSignature(record, publicKeySpkiBase64) {
@@ -109,10 +101,10 @@ function resolveTrustedKeys(bundle, options) {
   return { ok: true, issuer, runtime };
 }
 
-function resolveClock(bundle, options) {
-  const at = options.at ?? bundle.at;
+function resolveClock(options) {
+  const at = options.at;
   if (at == null || !Number.isInteger(at)) {
-    return { ok: false, reason: "verification clock required (--at or fixture at)" };
+    return { ok: false, reason: "verification clock required (--at)" };
   }
   return { ok: true, at };
 }
@@ -174,10 +166,10 @@ export function verifyFixtureBundle(bundle, options = {}) {
     return { ok: false, case_id, reason: "trusted OxDeAI issuer public key required (--issuer-pubkey)" };
   }
 
-  const clock = resolveClock(bundle, options);
+  const clock = resolveClock(options);
   if (!clock.ok) return { ok: false, case_id, reason: clock.reason };
 
-  const authSig = verifyOxDeAISignature(authorization, keys.issuer);
+  const authSig = verifyOxDeAIAuthorizationSignature(authorization, keys.issuer);
   if (!authSig.ok) return { ok: false, case_id, reason: authSig.reason };
 
   if (authorization.decision === "DENY") {

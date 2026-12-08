@@ -16,7 +16,8 @@
     "kid": "oxdeai-test-kid-1",
     "nonce": "nonce-indet",
     "auth_id": "auth-edge-indeterminate",
-    "signature": "IRzmeiwPa350KVhveAt7k+hbmkPJcy5UZtQTC+Wu3l9CUImgdJylBEzmH2M84/iNfdmK0FVKMbtUewQ1cjHGBw=="
+    "alg": "Ed25519",
+    "signature": "G/WDbqTMw2mmfiiEIV4BEo2qXgtu3ZYlA856+hVVOsW+3OYkRv5dlc0cFw91jeUTnmMnWfOeCiq4k8bTm6sgDg=="
   },
   "execution_records": [
     {
@@ -28,7 +29,7 @@
       "started_at": "2026-12-03T12:00:00.000Z",
       "completed_at": null,
       "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
-      "effectum_signature": "GU+0ydtPRDHElOsNL7Ta5W4Y+0skw1L1j69ckzVIt+4lwnYhMclOkgm8TY/X/QC6lWuxoHrbCTDAl7qQyu9fAw=="
+      "effectum_signature": "xd95A1fuCJJSKgAmgw+dqQL5pLORyI095BlQ6eepu1DlS4TUjTUsraQYoXueTB7w7FcVHAMhLoRWUZhfIRL3Cg=="
     }
   ],
   "merkle_entries": [

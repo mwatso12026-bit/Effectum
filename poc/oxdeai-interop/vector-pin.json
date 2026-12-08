@@ -1,21 +1,15 @@
 {
   "oxdeai_repository": "https://github.com/oxdeai/oxdeai",
-  "oxdeai_commit": "e288167",
+  "oxdeai_commit": "86e05068f215def654551e292e6fe58c1d4a40ec",
   "references": {
     "effectum_discussion": "https://github.com/oxdeai/oxdeai/discussions/441",
     "canonicalization_vectors": "https://github.com/oxdeai/oxdeai/issues/435",
-    "oxdeai_normative_fixtures_pr": "https://github.com/oxdeai/oxdeai/pull/15"
+    "canonicalization_vectors_changelog": "https://github.com/oxdeai/oxdeai/blob/main/docs/spec/test-vectors/CHANGELOG.md"
   },
-  "sync_notes": "Re-pin oxdeai_commit when canonicalization-v1.json or normative execution fixtures change on oxdeai main; diff fixtures against oxdeai pull/15.",
-  "fixture_manifest_sha256": {
-    "case-1-executed.json": "a7720415ae2269a127d48fe803d5e1cfa1b53ef4bafb257bbb03258fc4fbd7b2",
-    "case-2-deny.json": "f59aff234cab1c4b9c21c9258efe4104af591f9313ce749e00c22ccc7dd6b66f",
-    "case-3-expired-unfulfilled.json": "3c32be581cb44c632a4d99dca2e9a81d6252a4a9f913e4eba53c993dd8c8a17b",
-    "case-pending.json": "70004ba07c275915a90a20aa6e2a28c8fdfdb73748d94b61d08e6babf369d4a9",
-    "case-untrusted-runtime-key.json": "1ce665dcbd69df94232718868254477351928f4c7ae156d74bd148ad1adc98ce",
-    "edge-auth-reuse-detect.json": "d0b556e85b45214003b9cabb1b3c29f445608fe8f23207d7c220a8d68bd07e12",
-    "edge-digest-mismatch.json": "0e16161af5fa03d272be0b5142c9f1bebe2f893edb0c53456d45cb76cceaaa2e",
-    "edge-indeterminate.json": "ef561b78290f14ba778a4919fd6ce8d8a607ddd1cb2b7fe9f2cd9dead228ac99",
-    "trusted-keys.public.json": "ddfc041f90fbb163987af54d362c3d2712e10dc9001ee61112d392ade72f40c4"
+  "sync_notes": "Re-pin oxdeai_commit and canonicalization_v1_vectors.sha256 when docs/spec/test-vectors/canonicalization-v1.json changes on oxdeai main.",
+  "canonicalization_v1_vectors": {
+    "vendored_path": "vendor/canonicalization-v1.json",
+    "upstream_path": "docs/spec/test-vectors/canonicalization-v1.json",
+    "sha256": "0483ce636f97f69b19a854700535d8fab6bfd8c9ec1f9d3a56423a4fa29cbe82"
   }
 }

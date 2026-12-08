@@ -1,4 +1,6 @@
-/** Parse JSON and reject duplicate object keys (canonicalization-v1 §5). */
+import { normalizeString } from "./canonical-json.mjs";
+
+/** Parse JSON and reject duplicate object keys after NFC (canonicalization-v1 §5–§6). */
 
 export function parseJsonStrict(text) {
   const end = parseValue(text, 0, null);
@@ -100,10 +102,11 @@ function parseObject(text, i, _keyCtx) {
   while (true) {
     i = skipWs(text, i);
     const { value: key, next } = parseString(text, i);
-    if (keys.has(key)) {
+    const normalizedKey = normalizeString(key);
+    if (keys.has(normalizedKey)) {
       throw new Error("DUPLICATE_KEY");
     }
-    keys.add(key);
+    keys.add(normalizedKey);
     i = skipWs(text, next);
     if (text[i] !== ":") throw new SyntaxError("expected :");
     i = parseValue(text, i + 1, key);

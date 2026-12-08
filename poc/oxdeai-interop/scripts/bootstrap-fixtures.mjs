@@ -1,17 +1,18 @@
-import { createHash } from "node:crypto";
-import { generateKeyPairSync, createPrivateKey, sign } from "node:crypto";
-import { writeFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { createHash, generateKeyPairSync, createPrivateKey, sign } from "node:crypto";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { signAuthorizationEd25519 } from "@oxdeai/core";
 import { canonicalJSON } from "../src/canonical-json.mjs";
 import { hashPayload, GENESIS } from "../src/merkle.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixturesDir = join(__dirname, "../fixtures");
 
-const oxdeai = generateKeyPairSync("ed25519");
+const issuer = generateKeyPairSync("ed25519");
 const effectum = generateKeyPairSync("ed25519");
 const untrustedRuntime = generateKeyPairSync("ed25519");
+const issuerPrivatePem = issuer.privateKey.export({ format: "pem", type: "pkcs8" });
 
 function exportSpki(keypair) {
   return keypair.publicKey.export({ format: "der", type: "spki" }).toString("base64");
@@ -34,9 +35,9 @@ function signPayload(privatePkcs8Base64, payloadObj, fieldToOmit) {
 }
 
 const keys = {
-  issuer_public_spki_base64: exportSpki(oxdeai),
+  issuer_public_spki_base64: exportSpki(issuer),
   runtime_public_spki_base64: exportSpki(effectum),
-  oxdeai_private_pkcs8_base64: exportPkcs8(oxdeai),
+  issuer_private_pem: issuerPrivatePem,
   effectum_private_pkcs8_base64: exportPkcs8(effectum),
   untrusted_runtime_public_spki_base64: exportSpki(untrustedRuntime),
   untrusted_runtime_private_pkcs8_base64: exportPkcs8(untrustedRuntime),
@@ -63,9 +64,7 @@ const authBase = {
 };
 
 function signedAllow(overrides) {
-  const authorization = { ...authBase, ...overrides };
-  authorization.signature = signPayload(keys.oxdeai_private_pkcs8_base64, authorization, "signature");
-  return authorization;
+  return signAuthorizationEd25519({ ...authBase, ...overrides }, issuerPrivatePem);
 }
 
 const allowAuth = signedAllow({ auth_id: "auth-case-1", nonce: "nonce-case-1" });
@@ -308,29 +307,29 @@ writeFileSync(
   ),
 );
 
-const fixtureNames = readdirSync(fixturesDir)
-  .filter((name) => name.endsWith(".json") && !name.includes("TEST-ONLY"))
-  .sort();
-const manifest = {};
-for (const name of fixtureNames) {
-  const body = readFileSync(join(fixturesDir, name), "utf8");
-  manifest[name] = createHash("sha256").update(body, "utf8").digest("hex");
-}
+const vectorPath = join(__dirname, "../vendor/canonicalization-v1.json");
+const vectorBytes = readFileSync(vectorPath);
+const vectorSha256 = createHash("sha256").update(vectorBytes).digest("hex");
 
 writeFileSync(
   join(__dirname, "../vector-pin.json"),
   JSON.stringify(
     {
       oxdeai_repository: "https://github.com/oxdeai/oxdeai",
-      oxdeai_commit: "e288167",
+      oxdeai_commit: "86e05068f215def654551e292e6fe58c1d4a40ec",
       references: {
         effectum_discussion: "https://github.com/oxdeai/oxdeai/discussions/441",
         canonicalization_vectors: "https://github.com/oxdeai/oxdeai/issues/435",
-        oxdeai_normative_fixtures_pr: "https://github.com/oxdeai/oxdeai/pull/15",
+        canonicalization_vectors_changelog:
+          "https://github.com/oxdeai/oxdeai/blob/main/docs/spec/test-vectors/CHANGELOG.md",
       },
       sync_notes:
-        "Re-pin oxdeai_commit when canonicalization-v1.json or normative execution fixtures change on oxdeai main; diff fixtures against oxdeai pull/15.",
-      fixture_manifest_sha256: manifest,
+        "Re-pin oxdeai_commit and canonicalization_v1_vectors.sha256 when docs/spec/test-vectors/canonicalization-v1.json changes on oxdeai main.",
+      canonicalization_v1_vectors: {
+        vendored_path: "vendor/canonicalization-v1.json",
+        upstream_path: "docs/spec/test-vectors/canonicalization-v1.json",
+        sha256: vectorSha256,
+      },
     },
     null,
     2,

@@ -5,7 +5,7 @@
     "should_fail_verification": true
   },
   "keys": {
-    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAM+VbaEiD2eXuWHnTuG/SbWi8v+36NkAqYZj5SmXXses="
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAYdrifWgKa1muDZHIL9pGuB0k37CZxDNas0lXtgs1X/U="
   },
   "authorization": {
     "issuer": "oxdeai-test",
@@ -19,7 +19,8 @@
     "kid": "oxdeai-test-kid-1",
     "nonce": "nonce-case-1",
     "auth_id": "auth-case-1",
-    "signature": "QzwBFx1f7Wtciz/UWQz9RI7bHddcTgby2jOj2tCKiNU/zKE6o8V4xNCjqkoyztbNxXpZxOSmRWWjcqG9rSpoAQ=="
+    "alg": "Ed25519",
+    "signature": "szCvQLPw+J98sEz3iaLfzhRNQJ7PxWabYggc9tLQ5iP1cnedoMvVYUNMIyBNZ9hssBEHFHyXKZjUNUV09YYFAA=="
   },
   "execution_records": [
     {
@@ -31,7 +32,7 @@
       "started_at": "2026-12-03T12:00:00.000Z",
       "completed_at": "2026-12-03T12:00:01.000Z",
       "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
-      "effectum_signature": "6ofnVHGnS2YIH7ijsXkrjgwhvIsdAFinkTFeytzwmKRRxwH59p5mjh6DIMPTPd9A9WMHwsEtW1gvx5Oi9cWwAg=="
+      "effectum_signature": "hhCkCG2ZrZbZ/VT8fLf2QGTNDmFUc2cxlsg6YTGtbdzpBmzZ+6wmrLUzKSKuS+ndjpRec8PKxVlElz12HiRcCA=="
     }
   ],
   "merkle_entries": [

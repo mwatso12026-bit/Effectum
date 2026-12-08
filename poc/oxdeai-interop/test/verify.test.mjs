@@ -69,3 +69,14 @@ test("verification requires external trusted keys", () => {
   assert.equal(result.ok, false);
   assert.match(result.reason ?? "", /issuer public key required/i);
 });
+
+test("verification requires explicit clock in API", () => {
+  const bundle = load("case-1-executed.json");
+  const result = verifyFixtureBundle(bundle, {
+    issuerPubkeySpkiBase64: trustedKeys.issuer_public_spki_base64,
+    runtimePubkeySpkiBase64: trustedKeys.runtime_public_spki_base64,
+    trustedKeys,
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.reason ?? "", /--at/i);
+});

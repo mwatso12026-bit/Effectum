@@ -16,7 +16,8 @@
     "kid": "oxdeai-test-kid-1",
     "nonce": "nonce-case-3",
     "auth_id": "auth-case-3",
-    "signature": "JgCD+/He+OP2HJsK6oEL3bMz35v9stU+Dxr8tFPUsdVryDZPBbv5zdMOL93TlkmoPHusEDzw0Q1rZSdzA8iDAw=="
+    "alg": "Ed25519",
+    "signature": "+DNZJM2CN37iKJmHZ1fpRwgCJGnZmtmeQu3qkhMqf7g0k20RNzPcuocytUpBAKnYheWdn0nebUrqSsH+ZGDMCA=="
   },
   "execution_records": []
 }
