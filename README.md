@@ -2,6 +2,8 @@
 
 [![npm](https://img.shields.io/npm/v/@effectumcore/effectum?style=for-the-badge&label=%40effectumcore%2Feffectum&color=e11d2e&logo=npm)](https://www.npmjs.com/package/@effectumcore/effectum)
 [![license: MIT](https://img.shields.io/badge/license-MIT-050505?style=for-the-badge&labelColor=e11d2e)](LICENSE)
+[![build](https://github.com/mwatso12026-bit/Effectum/actions/workflows/verify.yml/badge.svg)](https://github.com/mwatso12026-bit/Effectum/actions/workflows/verify.yml)
+[![OxDeAI interop](https://github.com/mwatso12026-bit/Effectum/actions/workflows/oxdeai-poc-verify.yml/badge.svg)](https://github.com/mwatso12026-bit/Effectum/actions/workflows/oxdeai-poc-verify.yml)
 
 <img src="docs/assets/hero-banner.png" width="100%" alt="Effectum — free MIT harness on npm; Effectum Pro at effectum-pro.com" />
 
@@ -208,6 +210,17 @@ cd poc/oxdeai-interop && npm install && npm test && npm run verify:temporal-matr
 ```
 
 **Free = standards-shaped proof on fixtures.** **[Effectum Pro](https://effectum-pro.com)** = Merkle integrity, spot replay, and tamper detection on **your** agent logs ([report](poc/oxdeai-interop/docs/OXDEAI-EFFECTUM-REPORT.md)).
+
+## Integrations & ecosystem
+
+| Integration | Guide |
+|-------------|--------|
+| **OxDeAI** `AuthorizationV1` + execution records | [docs/INTEGRATION-OXDEAI.md](docs/INTEGRATION-OXDEAI.md) |
+| **MCP** (Cursor, Claude Desktop, local tools) | [docs/INTEGRATION-MCP.md](docs/INTEGRATION-MCP.md) |
+| **Overview** (funnel, topics, CI badges) | [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) |
+
+**Star/watch this repo** if you care about testable agents, MCP, or OxDeAI interop — it helps other builders find us.  
+Questions: [open an integration issue](https://github.com/mwatso12026-bit/Effectum/issues/new/choose) · Pro license: **[effectum-pro.com](https://effectum-pro.com)**
 
 ## Verification status
 

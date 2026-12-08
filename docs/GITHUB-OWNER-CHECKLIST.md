@@ -12,7 +12,8 @@ Do these once; revisit after major npm releases.
 
 - [ ] **Description:** `Free MIT local agent runtime (reified effects, MCP). Upgrade: effectum-pro.com`
 - [ ] **Website:** `https://effectum-pro.com`
-- [ ] **Topics:** agents, mcp, effectum, typescript, local-first, llm, open-source
+- [ ] **Topics:** agents, mcp, effectum, oxdeai, authorization, typescript, local-first, llm, open-source
+- [ ] **Integration docs linked** from README (`docs/INTEGRATIONS.md`, OxDeAI, MCP)
 
 ## Settings → General
 

@@ -11,7 +11,8 @@
 | Badges | npm version, MIT | Top of README |
 | Link to paid product | effectum-pro.com | Every README pass |
 | **Social preview** (link shares) | `docs/assets/social-preview.png` | **You:** Repo → Settings → General → Social preview → upload PNG |
-| **Topics** | agents, mcp, effectum, … | Repo About sidebar |
+| **Topics** | agents, mcp, effectum, oxdeai, authorization, … | Repo About sidebar |
+| **Integration docs** | `docs/INTEGRATIONS.md` (+ OxDeAI, MCP) | README + issues template |
 | **Website** | https://effectum-pro.com | Points buyers at Pro (not npm) |
 
 ## What you might expect but is normal to skip

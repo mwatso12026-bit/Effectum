@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Integration guides (OxDeAI, MCP)
+    url: https://github.com/mwatso12026-bit/Effectum/blob/main/docs/INTEGRATIONS.md
+    about: Wiring Effectum into your stack — free MIT paths and when to use Pro.
   - name: Effectum Pro (commercial)
     url: https://effectum-pro.com
     about: Paid download, audit, and support — not in this MIT repo.

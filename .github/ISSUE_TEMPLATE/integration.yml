@@ -1,0 +1,41 @@
+name: Integration or adoption question
+description: OxDeAI, MCP, CI, or wiring Effectum into your stack
+title: "[integration] "
+labels: ["integration", "question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Free MIT docs: https://github.com/mwatso12026-bit/Effectum/blob/main/docs/INTEGRATIONS.md · OxDeAI · MCP guides in `docs/`  
+        Production audit: [effectum-pro.com](https://effectum-pro.com)
+  - type: dropdown
+    id: area
+    attributes:
+      label: Integration area
+      options:
+        - OxDeAI / AuthorizationV1 / poc/oxdeai-interop
+        - MCP (Cursor, Claude Desktop, other)
+        - npm / TypeScript agent runtime
+        - CI / GitHub Actions
+        - Effectum Pro (licensing, audit, support)
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to achieve?
+      placeholder: e.g. verify execution records in CI, hook MCP memory into our agent…
+    validations:
+      required: true
+  - type: textarea
+    id: stack
+    attributes:
+      label: Stack (runtime, language, agent framework)
+      placeholder: Node 22, Cursor MCP, custom tools…
+  - type: checkboxes
+    id: pro
+    attributes:
+      label: Interest
+      options:
+        - label: I might need Effectum Pro (Merkle audit / spot replay on live logs)
+        - label: I'm evaluating only the free MIT / OxDeAI PoC for now

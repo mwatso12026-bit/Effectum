@@ -30,7 +30,11 @@
     "effectum",
     "sealed-effects",
     "local-first",
-    "mcp"
+    "mcp",
+    "oxdeai",
+    "authorization",
+    "model-context-protocol",
+    "agent-security"
   ],
   "license": "MIT",
   "repository": {
