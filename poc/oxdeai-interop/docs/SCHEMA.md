@@ -1,28 +1,28 @@
 # OxDeAI x Effectum PoC schemas
 
+Tracking: [oxdeai/oxdeai#441](https://github.com/oxdeai/oxdeai/discussions/441). Vector pin: [`../vector-pin.json`](../vector-pin.json).
+
 ## AuthorizationV1 (OxDeAI ALLOW)
 
-Ed25519-signed artifact. Required fields in PoC fixtures:
+Ed25519-signed artifact verified against a **trusted issuer public key** supplied out-of-band (`--issuer-pubkey` or `fixtures/trusted-keys.public.json`), never inferred from execution bundles alone.
 
 | Field | Type | Notes |
 |-------|------|--------|
 | `auth_id` | string | Unique authorization id |
 | `issuer` | string | OxDeAI issuer id |
-| `decision` | `"ALLOW"` | |
+| `audience` | string | Intended runtime audience |
+| `decision` | `"ALLOW"` | Signed ALLOW only in this PoC (DENY uses `deny_decision`) |
 | `intent_hash` | string (64 hex) | SHA-256 of `canonicalization-v1(action)` |
-| `issued_at` | number | Unix seconds |
-| `expiry` | number | Unix seconds |
-| `signature` | string (base64) | Ed25519 over canonical JSON of all other fields |
+| `state_hash` | string | Authorized state digest |
+| `policy_id` | string | Policy reference |
+| `issued_at` | number | Unix seconds (safe integer) |
+| `expiry` | number | Unix seconds (safe integer) |
+| `kid` | string | Issuer key id |
+| `nonce` | string | Replay-resistant nonce |
+| `alg` | `"Ed25519"` | Signature algorithm |
+| `signature` | string (base64) | Ed25519 over `OXDEAI_AUTH_V1` domain + `canonicalization-v1` signing payload |
 
-Optional fields (full OxDeAI proposal; not all in every fixture yet):
-
-| Field | Type |
-|-------|------|
-| `audience` | string |
-| `state_hash` | string |
-| `policy_id` | string |
-| `kid` | string |
-| `nonce` | string |
+Verifier clock: each **test fixture** includes `at` (unix seconds) for `--all` runs only. Single-fixture CLI runs must pass explicit `--at`; bundles must not supply their own evaluation clock to the verifier.
 
 ## DENY decision record (unsigned)
 
@@ -40,7 +40,7 @@ Must **not** include `signature`.
 
 ## Execution record (Effectum runtime attestation)
 
-Ed25519-signed (`effectum_signature`) under the runtime public key in the fixture bundle.
+Ed25519-signed (`effectum_signature`) under the **trusted runtime public key** supplied out-of-band (`--runtime-pubkey`). The verifier rejects records when the signature does not match that key (`case-untrusted-runtime-key`).
 
 | Field | Type | Notes |
 |-------|------|--------|
@@ -62,6 +62,9 @@ When `outcome` is `EXECUTED`, the verifier requires `executed_digest === intent_
 
 Top-level JSON passed to the verifier:
 
-- `case_id`, `expect`, `keys` (trusted SPKI base64 public keys)
+- `case_id`, `expect`, optional `at` (verification clock)
 - ALLOW cases: `authorization`, optional `execution_records`, optional `merkle_entries`
 - DENY cases: `deny_decision`, no `execution_records`
+- Optional legacy `keys` in a bundle are **not** trusted; they may only appear in negative fixtures and must match externally supplied keys or verification fails.
+
+Trusted public keys live in `fixtures/trusted-keys.public.json`.

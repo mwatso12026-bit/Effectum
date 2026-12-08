@@ -1,0 +1,58 @@
+{
+  "case_id": "case-untrusted-runtime-key",
+  "at": 1764400100,
+  "expect": {
+    "should_fail_verification": true
+  },
+  "keys": {
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAYdrifWgKa1muDZHIL9pGuB0k37CZxDNas0lXtgs1X/U="
+  },
+  "authorization": {
+    "issuer": "oxdeai-test",
+    "audience": "effectum-runtime-poc",
+    "decision": "ALLOW",
+    "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "state_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "policy_id": "oxdeai-test.policy.demo",
+    "issued_at": 1764400000,
+    "expiry": 1764408000,
+    "kid": "oxdeai-test-kid-1",
+    "nonce": "nonce-case-1",
+    "auth_id": "auth-case-1",
+    "alg": "Ed25519",
+    "signature": "szCvQLPw+J98sEz3iaLfzhRNQJ7PxWabYggc9tLQ5iP1cnedoMvVYUNMIyBNZ9hssBEHFHyXKZjUNUV09YYFAA=="
+  },
+  "execution_records": [
+    {
+      "record_id": "rec-untrusted-runtime",
+      "auth_id": "auth-case-1",
+      "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "executed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "outcome": "EXECUTED",
+      "started_at": "2026-12-03T12:00:00.000Z",
+      "completed_at": "2026-12-03T12:00:01.000Z",
+      "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
+      "effectum_signature": "hhCkCG2ZrZbZ/VT8fLf2QGTNDmFUc2cxlsg6YTGtbdzpBmzZ+6wmrLUzKSKuS+ndjpRec8PKxVlElz12HiRcCA=="
+    }
+  ],
+  "merkle_entries": [
+    {
+      "index": 0,
+      "stepId": "step-1",
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "stepHash": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
+      "payload": {
+        "stepId": "step-1",
+        "effectTag": "demo.effect",
+        "request": {
+          "action": "canonicalization-v1",
+          "n": 1
+        },
+        "result": {
+          "ok": true
+        },
+        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ]
+}

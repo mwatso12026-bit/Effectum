@@ -1,20 +1,23 @@
 {
   "case_id": "case-1-executed",
+  "at": 1764400100,
   "expect": {
     "outcome": "EXECUTED"
   },
-  "keys": {
-    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAVgPFRG2PSI2wLtRH5he9h8odGEXHzhyx/a2XzAM3+s8=",
-    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAGOcoesqlfAIiXelM6Vy3yDDR/HbWVEWqYtW76PoZWgs="
-  },
   "authorization": {
-    "auth_id": "auth-case-1",
     "issuer": "oxdeai-test",
+    "audience": "effectum-runtime-poc",
     "decision": "ALLOW",
     "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "state_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "policy_id": "oxdeai-test.policy.demo",
     "issued_at": 1764400000,
     "expiry": 1764408000,
-    "signature": "/VBgkImSYIE9HXQHrompG0wuU1UN8blfpqKBqFLscFxH1122HGM0uULOCiUYtUwfPlAdoFINfd6dIpEwoZIaCg=="
+    "kid": "oxdeai-test-kid-1",
+    "nonce": "nonce-case-1",
+    "auth_id": "auth-case-1",
+    "alg": "Ed25519",
+    "signature": "szCvQLPw+J98sEz3iaLfzhRNQJ7PxWabYggc9tLQ5iP1cnedoMvVYUNMIyBNZ9hssBEHFHyXKZjUNUV09YYFAA=="
   },
   "execution_records": [
     {
@@ -26,7 +29,7 @@
       "started_at": "2026-12-03T12:00:00.000Z",
       "completed_at": "2026-12-03T12:00:01.000Z",
       "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
-      "effectum_signature": "jATUYmhTWf93r5xwusAfM8vy3C1oSyAicB+TVwEl4QCTdwypJqmsGFniZDc2fB8fjwTu0ePsRWhQ3ugQZ9EIDw=="
+      "effectum_signature": "0F0oi1aII+pemGJmhzw8yShxBurjcRc2B3EOlrR7n1rpX+riH0zVbaIraUntss6a5lc18O+yLUcouQntB78NBQ=="
     }
   ],
   "merkle_entries": [

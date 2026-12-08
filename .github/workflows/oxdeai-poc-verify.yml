@@ -26,5 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: npm install
       - run: npm test
       - run: node bin/effectum-oxdeai-verify.mjs --all
+      - run: npm run verify:temporal-matrix
+      - run: npm run audit-lite

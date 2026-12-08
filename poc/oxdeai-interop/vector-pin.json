@@ -1,0 +1,15 @@
+{
+  "oxdeai_repository": "https://github.com/oxdeai/oxdeai",
+  "oxdeai_commit": "86e05068f215def654551e292e6fe58c1d4a40ec",
+  "references": {
+    "effectum_discussion": "https://github.com/oxdeai/oxdeai/discussions/441",
+    "canonicalization_vectors": "https://github.com/oxdeai/oxdeai/issues/435",
+    "canonicalization_vectors_changelog": "https://github.com/oxdeai/oxdeai/blob/main/docs/spec/test-vectors/CHANGELOG.md"
+  },
+  "sync_notes": "Re-pin oxdeai_commit and canonicalization_v1_vectors.sha256 when docs/spec/test-vectors/canonicalization-v1.json changes on oxdeai main.",
+  "canonicalization_v1_vectors": {
+    "vendored_path": "vendor/canonicalization-v1.json",
+    "upstream_path": "docs/spec/test-vectors/canonicalization-v1.json",
+    "sha256": "0483ce636f97f69b19a854700535d8fab6bfd8c9ec1f9d3a56423a4fa29cbe82"
+  }
+}

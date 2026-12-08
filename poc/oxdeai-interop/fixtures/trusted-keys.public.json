@@ -1,0 +1,5 @@
+{
+  "note": "Trusted verification keys for PoC fixtures (public only).",
+  "issuer_public_spki_base64": "MCowBQYDK2VwAyEAu6+qagSHAyL3Di9GIZ5/+1zj7Sx8RhjAywR9uzDac+0=",
+  "runtime_public_spki_base64": "MCowBQYDK2VwAyEA+uJ+rwp13ieeumks4GlyqxRAhuN4uROlNMdRS8FSHZg="
+}
