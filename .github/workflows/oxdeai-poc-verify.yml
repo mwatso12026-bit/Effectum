@@ -1,0 +1,30 @@
+name: OxDeAI PoC verifier
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "poc/oxdeai-interop/**"
+      - ".github/workflows/oxdeai-poc-verify.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "poc/oxdeai-interop/**"
+      - ".github/workflows/oxdeai-poc-verify.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: poc/oxdeai-interop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm test
+      - run: node bin/effectum-oxdeai-verify.mjs --all

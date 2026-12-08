@@ -1,0 +1,64 @@
+{
+  "case_id": "edge-auth-reuse-detect",
+  "expect": {
+    "allow_auth_reuse": false,
+    "should_fail_verification": true
+  },
+  "keys": {
+    "oxdeai_public_spki_base64": "MCowBQYDK2VwAyEAVgPFRG2PSI2wLtRH5he9h8odGEXHzhyx/a2XzAM3+s8=",
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAGOcoesqlfAIiXelM6Vy3yDDR/HbWVEWqYtW76PoZWgs="
+  },
+  "authorization": {
+    "auth_id": "auth-case-1",
+    "issuer": "oxdeai-test",
+    "decision": "ALLOW",
+    "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "issued_at": 1764400000,
+    "expiry": 1764408000,
+    "signature": "/VBgkImSYIE9HXQHrompG0wuU1UN8blfpqKBqFLscFxH1122HGM0uULOCiUYtUwfPlAdoFINfd6dIpEwoZIaCg=="
+  },
+  "execution_records": [
+    {
+      "record_id": "rec-case-1",
+      "auth_id": "auth-case-1",
+      "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "executed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "outcome": "EXECUTED",
+      "started_at": "2026-12-03T12:00:00.000Z",
+      "completed_at": "2026-12-03T12:00:01.000Z",
+      "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
+      "effectum_signature": "jATUYmhTWf93r5xwusAfM8vy3C1oSyAicB+TVwEl4QCTdwypJqmsGFniZDc2fB8fjwTu0ePsRWhQ3ugQZ9EIDw=="
+    },
+    {
+      "record_id": "rec-reuse-2",
+      "auth_id": "auth-case-1",
+      "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "executed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "outcome": "EXECUTED",
+      "started_at": "2026-12-03T12:00:00.000Z",
+      "completed_at": "2026-12-03T12:00:01.000Z",
+      "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
+      "effectum_signature": "JbEa7NbM+4r9j8FxypZNb1s0BZo5suGDJ8mc1PePOYogHiSOO+otKgCbQBQcpsJp+/QPpyDRYWB01Vzyum8HDg=="
+    }
+  ],
+  "merkle_entries": [
+    {
+      "index": 0,
+      "stepId": "step-1",
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "stepHash": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
+      "payload": {
+        "stepId": "step-1",
+        "effectTag": "demo.effect",
+        "request": {
+          "action": "canonicalization-v1",
+          "n": 1
+        },
+        "result": {
+          "ok": true
+        },
+        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ]
+}
