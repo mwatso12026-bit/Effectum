@@ -58,4 +58,4 @@ See [docs/SCHEMA.md](./docs/SCHEMA.md).
 
 ## CI
 
-`.github/workflows/oxdeai-poc-verify.yml` runs `npm test`, `--all`, `verify:temporal-matrix`, and `audit-lite` on every PR.
+`.github/workflows/oxdeai-poc-verify.yml` runs `npm install`, `npm test`, `--all`, `verify:temporal-matrix`, and `audit-lite` on every PR.
