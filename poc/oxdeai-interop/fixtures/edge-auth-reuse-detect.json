@@ -2,7 +2,6 @@
   "case_id": "edge-auth-reuse-detect",
   "at": 1764400100,
   "expect": {
-    "allow_auth_reuse": false,
     "should_fail_verification": true
   },
   "authorization": {
@@ -18,7 +17,7 @@
     "nonce": "nonce-case-1",
     "auth_id": "auth-case-1",
     "alg": "Ed25519",
-    "signature": "szCvQLPw+J98sEz3iaLfzhRNQJ7PxWabYggc9tLQ5iP1cnedoMvVYUNMIyBNZ9hssBEHFHyXKZjUNUV09YYFAA=="
+    "signature": "K6dMer40zV6bsKUKJbJBViay8CgN/pYRtUPS+vdUMFozYvJ+cAT1s1i8rHdtFwsjyVy6suhqReDUO9ZmIfyQBg=="
   },
   "execution_records": [
     {
@@ -29,8 +28,8 @@
       "outcome": "EXECUTED",
       "started_at": "2026-12-03T12:00:00.000Z",
       "completed_at": "2026-12-03T12:00:01.000Z",
-      "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
-      "effectum_signature": "0F0oi1aII+pemGJmhzw8yShxBurjcRc2B3EOlrR7n1rpX+riH0zVbaIraUntss6a5lc18O+yLUcouQntB78NBQ=="
+      "effectum_signature": "N1EiGYScdLqY2DnconGQfw8Gve/sLQ4UaeUiFVwelei7VBjVJPW1uBukwz3Lu3TfDebnWMb7Mb5CzuZGLKbmCA==",
+      "log_root": "7d20cc23f087c46c3a2fe21a0648d134de787ae233a13fa84deac246ea7543d2"
     },
     {
       "record_id": "rec-reuse-2",
@@ -40,8 +39,8 @@
       "outcome": "EXECUTED",
       "started_at": "2026-12-03T12:00:00.000Z",
       "completed_at": "2026-12-03T12:00:01.000Z",
-      "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
-      "effectum_signature": "caaBnRqu9k3uW1xaXRYDuwpSqyWnF5iICH4+WSaFgfhUg3A2hWetccKubt/57puZbALf+eWwYc4/o3JcEjrcDA=="
+      "effectum_signature": "fwr6HvP2iiZm3NhNTsBxvLvrswPjvYU8OwwMM3Hq0xggvqYKcz7FnqmsLa8lGkWVNwstLxWMTRdK5NcclqAGAQ==",
+      "log_root": "7d20cc23f087c46c3a2fe21a0648d134de787ae233a13fa84deac246ea7543d2"
     }
   ],
   "merkle_entries": [
@@ -49,7 +48,7 @@
       "index": 0,
       "stepId": "step-1",
       "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "stepHash": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
+      "stepHash": "e1a71460388ad00e10e6587787c60109d0a3c87744c389868473cda0b0200740",
       "payload": {
         "stepId": "step-1",
         "effectTag": "demo.effect",
@@ -60,7 +59,35 @@
         "result": {
           "ok": true
         },
-        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "executionRecordCommit": {
+          "record_id": "rec-case-1",
+          "auth_id": "auth-case-1",
+          "record_digest": "34087118f3f8a29d663465075ee7d7b62ee20e60d6d0dfcf55cc53693d804c83"
+        }
+      }
+    },
+    {
+      "index": 1,
+      "stepId": "step-2",
+      "prevHash": "e1a71460388ad00e10e6587787c60109d0a3c87744c389868473cda0b0200740",
+      "stepHash": "7d20cc23f087c46c3a2fe21a0648d134de787ae233a13fa84deac246ea7543d2",
+      "payload": {
+        "stepId": "step-2",
+        "effectTag": "demo.effect",
+        "request": {
+          "action": "canonicalization-v1",
+          "n": 2
+        },
+        "result": {
+          "ok": true
+        },
+        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "executionRecordCommit": {
+          "record_id": "rec-reuse-2",
+          "auth_id": "auth-case-1",
+          "record_digest": "153d75786cddd1878e18619afc4dd23048295e0da2b1158949465e406f360dc4"
+        }
       }
     }
   ]

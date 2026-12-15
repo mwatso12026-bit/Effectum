@@ -16,7 +16,9 @@ const ALL_FIXTURES = [
   "case-3-expired-unfulfilled.json",
   "case-pending.json",
   "edge-indeterminate.json",
+  "edge-indeterminate-digest-mismatch.json",
   "edge-auth-reuse-detect.json",
+  "edge-auth-reuse-split-b.json",
   "edge-digest-mismatch.json",
   "case-untrusted-runtime-key.json",
 ];
@@ -25,7 +27,9 @@ function printUsage() {
   console.error(`Usage:
   effectum-oxdeai-verify --all
     [--trusted-keys <path>] [--issuer-pubkey <path|pem|b64>]
-    [--runtime-pubkey <path|pem|b64>] [--at <unix_seconds>]
+    [--runtime-pubkey <path|pem|b64>] [--at <unix_seconds>] [--allow-auth-reuse]
+
+  (Test only: --allow-auth-reuse permits duplicate auth_id within one bundle.)
 
   effectum-oxdeai-verify <fixture.json>...
     --trusted-keys <path> | (--issuer-pubkey ... [--runtime-pubkey ...])
@@ -39,6 +43,7 @@ function parseArgs(argv) {
   let issuerPubkeyArg;
   let runtimePubkeyArg;
   let atOverride;
+  let allowAuthReuse = false;
   let sawTrustedKeysOpt = false;
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -67,6 +72,10 @@ function parseArgs(argv) {
       }
       continue;
     }
+    if (arg === "--allow-auth-reuse") {
+      allowAuthReuse = true;
+      continue;
+    }
     if (arg.startsWith("-")) {
       throw new Error(`unknown option ${arg}`);
     }
@@ -80,7 +89,7 @@ function parseArgs(argv) {
     }
   }
 
-  return { paths, all, trustedKeysPath, issuerPubkeyArg, runtimePubkeyArg, atOverride };
+  return { paths, all, trustedKeysPath, issuerPubkeyArg, runtimePubkeyArg, atOverride, allowAuthReuse };
 }
 
 async function loadFixture(path) {
@@ -165,6 +174,7 @@ async function main() {
       issuerPubkeySpkiBase64,
       runtimePubkeySpkiBase64,
       trustedKeys,
+      allowAuthReuse: config.allowAuthReuse,
     });
     if (expectFail) {
       if (!result.ok) {

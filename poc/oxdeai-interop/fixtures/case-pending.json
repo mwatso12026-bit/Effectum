@@ -17,7 +17,7 @@
     "nonce": "nonce-case-pending",
     "auth_id": "auth-case-pending",
     "alg": "Ed25519",
-    "signature": "wS8sZDRgwOnQjNNcB/G2CyT7HXDZlKBJwSfxmmYmJvBaxUqllAWsoX5W27Zan6999y53cGpoOSVlF69NIl8pAQ=="
+    "signature": "QL5+M+Z4fHhFSq3YaXFf2ruRYC8C3hw171vVQAoqIWq8e2ClNcvXa4goz98QtPaNWCaEbuPHQiMgdtyOXRVsCw=="
   },
   "execution_records": []
 }

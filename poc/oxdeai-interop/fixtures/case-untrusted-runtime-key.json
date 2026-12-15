@@ -5,7 +5,7 @@
     "should_fail_verification": true
   },
   "keys": {
-    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAYdrifWgKa1muDZHIL9pGuB0k37CZxDNas0lXtgs1X/U="
+    "effectum_public_spki_base64": "MCowBQYDK2VwAyEAymBKHfCoWll05TI7+bwc9UzxXNz9kbF3Agq2VxG2jOs="
   },
   "authorization": {
     "issuer": "oxdeai-test",
@@ -20,7 +20,7 @@
     "nonce": "nonce-case-1",
     "auth_id": "auth-case-1",
     "alg": "Ed25519",
-    "signature": "szCvQLPw+J98sEz3iaLfzhRNQJ7PxWabYggc9tLQ5iP1cnedoMvVYUNMIyBNZ9hssBEHFHyXKZjUNUV09YYFAA=="
+    "signature": "K6dMer40zV6bsKUKJbJBViay8CgN/pYRtUPS+vdUMFozYvJ+cAT1s1i8rHdtFwsjyVy6suhqReDUO9ZmIfyQBg=="
   },
   "execution_records": [
     {
@@ -31,8 +31,8 @@
       "outcome": "EXECUTED",
       "started_at": "2026-12-03T12:00:00.000Z",
       "completed_at": "2026-12-03T12:00:01.000Z",
-      "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
-      "effectum_signature": "hhCkCG2ZrZbZ/VT8fLf2QGTNDmFUc2cxlsg6YTGtbdzpBmzZ+6wmrLUzKSKuS+ndjpRec8PKxVlElz12HiRcCA=="
+      "effectum_signature": "WGAi2KjxrdZBTc1h/cO0B5hKs+jtfktPAESNxbv6Ik7qmketVHK/ZezKddyAM2udK/S9tjIHWQ4rEib/dN1tAg==",
+      "log_root": "a60130ca09ad9f269bda5aea813c6614e914c42e512bab7e76bd506a6feb2506"
     }
   ],
   "merkle_entries": [
@@ -40,7 +40,7 @@
       "index": 0,
       "stepId": "step-1",
       "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "stepHash": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
+      "stepHash": "a60130ca09ad9f269bda5aea813c6614e914c42e512bab7e76bd506a6feb2506",
       "payload": {
         "stepId": "step-1",
         "effectTag": "demo.effect",
@@ -51,7 +51,12 @@
         "result": {
           "ok": true
         },
-        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "executionRecordCommit": {
+          "record_id": "rec-untrusted-runtime",
+          "auth_id": "auth-case-1",
+          "record_digest": "88b51f85ea34af8928662b77beafc4550ea2cbecf53aa02d17d69801b6ca98a3"
+        }
       }
     }
   ]

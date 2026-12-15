@@ -17,7 +17,7 @@
     "nonce": "nonce-case-1",
     "auth_id": "auth-case-1",
     "alg": "Ed25519",
-    "signature": "szCvQLPw+J98sEz3iaLfzhRNQJ7PxWabYggc9tLQ5iP1cnedoMvVYUNMIyBNZ9hssBEHFHyXKZjUNUV09YYFAA=="
+    "signature": "K6dMer40zV6bsKUKJbJBViay8CgN/pYRtUPS+vdUMFozYvJ+cAT1s1i8rHdtFwsjyVy6suhqReDUO9ZmIfyQBg=="
   },
   "execution_records": [
     {
@@ -28,8 +28,8 @@
       "outcome": "EXECUTED",
       "started_at": "2026-12-03T12:00:00.000Z",
       "completed_at": "2026-12-03T12:00:01.000Z",
-      "log_root": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
-      "effectum_signature": "0F0oi1aII+pemGJmhzw8yShxBurjcRc2B3EOlrR7n1rpX+riH0zVbaIraUntss6a5lc18O+yLUcouQntB78NBQ=="
+      "effectum_signature": "N1EiGYScdLqY2DnconGQfw8Gve/sLQ4UaeUiFVwelei7VBjVJPW1uBukwz3Lu3TfDebnWMb7Mb5CzuZGLKbmCA==",
+      "log_root": "e1a71460388ad00e10e6587787c60109d0a3c87744c389868473cda0b0200740"
     }
   ],
   "merkle_entries": [
@@ -37,7 +37,7 @@
       "index": 0,
       "stepId": "step-1",
       "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "stepHash": "efc35381995a92b00888ac2f1e1f02f89128b30602a820b822fae16ca6716d86",
+      "stepHash": "e1a71460388ad00e10e6587787c60109d0a3c87744c389868473cda0b0200740",
       "payload": {
         "stepId": "step-1",
         "effectTag": "demo.effect",
@@ -48,7 +48,12 @@
         "result": {
           "ok": true
         },
-        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "executionRecordCommit": {
+          "record_id": "rec-case-1",
+          "auth_id": "auth-case-1",
+          "record_digest": "34087118f3f8a29d663465075ee7d7b62ee20e60d6d0dfcf55cc53693d804c83"
+        }
       }
     }
   ]

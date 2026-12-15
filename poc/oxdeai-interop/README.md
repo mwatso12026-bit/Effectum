@@ -11,6 +11,7 @@ Standalone **fixtures** and **offline verifier** for [OxDeAI discussion #441](ht
 - Validates Ed25519-signed OxDeAI `AuthorizationV1`, Effectum execution records, Merkle chain head (`log_root`), and `auth_id` / `intent_hash` bindings.
 - **Runtime verifier stays zero-dependency** (no npm `dependencies`). Dev-only `@oxdeai/core` signs ALLOW fixtures during `npm run bootstrap-fixtures`.
 - Uses external trusted keys; never trusts runtime keys embedded only inside a bundle (`case-untrusted-runtime-key`).
+- Merkle steps commit execution records via `executionRecordCommit`; `auth_id` reuse is enforced **per bundle** (optional test flag `--allow-auth-reuse`, not bundle `expect`).
 - Implements `canonicalization-v1` aligned with vendored [OxDeAI vectors](./vendor/canonicalization-v1.json) ([#435](https://github.com/oxdeai/oxdeai/issues/435)).
 
 ## Quick start

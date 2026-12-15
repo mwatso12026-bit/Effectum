@@ -56,7 +56,19 @@ Ed25519-signed (`effectum_signature`) under the **trusted runtime public key** s
 
 ### Case 1 binding
 
-When `outcome` is `EXECUTED`, the verifier requires `executed_digest === intent_hash` (authorized action bytes match executed action bytes under `canonicalization-v1`). A mismatch indicates the action changed after authorization.
+When `outcome` is `EXECUTED` or `INDETERMINATE`, the verifier requires `executed_digest === intent_hash` (dispatch was authorized for those action bytes). A mismatch indicates the action changed after authorization.
+
+### Merkle `executionRecordCommit`
+
+Each Merkle step payload may include `executionRecordCommit`: `{ record_id, auth_id, record_digest }` where `record_digest` is SHA-256 of the unsigned execution record (all fields except `effectum_signature`). The verifier requires every execution record in the bundle to match a commit in `merkle_entries`. `log_root` on each record must equal the chain head.
+
+### Auth reuse scope
+
+Duplicate `auth_id` within **one** bundle fails unless the CLI passes `--allow-auth-reuse` (test harness only). The bundle field `expect.allow_auth_reuse` is **not** trusted. Reuse across separate bundles is **out of scope** for this PoC verifier.
+
+### Resolution vs reuse (Effectum Pro)
+
+A later **resolution** of an indeterminate dispatch is a new record referencing the earlier `record_id` (continuation), not a second independent dispatch on the same `auth_id`.
 
 ## Fixture bundle
 
