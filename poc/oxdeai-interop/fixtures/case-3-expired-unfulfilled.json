@@ -17,7 +17,7 @@
     "nonce": "nonce-case-3",
     "auth_id": "auth-case-3",
     "alg": "Ed25519",
-    "signature": "+DNZJM2CN37iKJmHZ1fpRwgCJGnZmtmeQu3qkhMqf7g0k20RNzPcuocytUpBAKnYheWdn0nebUrqSsH+ZGDMCA=="
+    "signature": "gCR3vCkhfbkeE7uUtxHGZvj1BeQVZ4g9m7fXcyHFNBPsxi/+sgaf9x18f+BIgfQXMs617RM5XTQCxRHcAfG/Ag=="
   },
   "execution_records": []
 }

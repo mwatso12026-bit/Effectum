@@ -1,0 +1,60 @@
+{
+  "case_id": "edge-indeterminate-digest-mismatch",
+  "at": 1764400100,
+  "expect": {
+    "should_fail_verification": true
+  },
+  "authorization": {
+    "issuer": "oxdeai-test",
+    "audience": "effectum-runtime-poc",
+    "decision": "ALLOW",
+    "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "state_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "policy_id": "oxdeai-test.policy.demo",
+    "issued_at": 1764400000,
+    "expiry": 1764408000,
+    "kid": "oxdeai-test-kid-1",
+    "nonce": "nonce-indet",
+    "auth_id": "auth-edge-indeterminate",
+    "alg": "Ed25519",
+    "signature": "PFNC4LxRvcENoA+HSONilSE3sSUtClPvJ2f+1XRQGAQWziiuxutEg7Ec8Bs5taqbRUBGd1uLp/nvKZ+pz76MDA=="
+  },
+  "execution_records": [
+    {
+      "record_id": "rec-indeterminate-digest-mismatch",
+      "auth_id": "auth-edge-indeterminate",
+      "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "executed_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "outcome": "INDETERMINATE",
+      "started_at": "2026-12-03T12:00:00.000Z",
+      "completed_at": null,
+      "effectum_signature": "y698D0s1GDvs8tgCjQrFFtzIwszz/5n4aeLNI6aYz9j/mMFERvWcN+nHa/qmIkdnzjcSOAHw4kVYAzYxSTP2BA==",
+      "log_root": "af42f3ed245cb175bd7e80f1f9a8cf1f2b2ca4108aec2e1741dc7bd46f7f76ac"
+    }
+  ],
+  "merkle_entries": [
+    {
+      "index": 0,
+      "stepId": "step-1",
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "stepHash": "af42f3ed245cb175bd7e80f1f9a8cf1f2b2ca4108aec2e1741dc7bd46f7f76ac",
+      "payload": {
+        "stepId": "step-1",
+        "effectTag": "demo.effect",
+        "request": {
+          "action": "canonicalization-v1",
+          "n": 1
+        },
+        "result": {
+          "ok": true
+        },
+        "stateDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "executionRecordCommit": {
+          "record_id": "rec-indeterminate-digest-mismatch",
+          "auth_id": "auth-edge-indeterminate",
+          "record_digest": "f19de85160cbcb5fefdc38cfaa3004d0134f569d7e185c541fad48edce0e4a94"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "case_id": "edge-auth-reuse-split-b",
+  "at": 1764400100,
+  "expect": {
+    "outcome": "EXECUTED"
+  },
+  "authorization": {
+    "issuer": "oxdeai-test",
+    "audience": "effectum-runtime-poc",
+    "decision": "ALLOW",
+    "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "state_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "policy_id": "oxdeai-test.policy.demo",
+    "issued_at": 1764400000,
+    "expiry": 1764408000,
+    "kid": "oxdeai-test-kid-1",
+    "nonce": "nonce-case-1",
+    "auth_id": "auth-case-1",
+    "alg": "Ed25519",
+    "signature": "K6dMer40zV6bsKUKJbJBViay8CgN/pYRtUPS+vdUMFozYvJ+cAT1s1i8rHdtFwsjyVy6suhqReDUO9ZmIfyQBg=="
+  },
+  "execution_records": [
+    {
+      "record_id": "rec-reuse-split-b",
+      "auth_id": "auth-case-1",
+      "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "executed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "outcome": "EXECUTED",
+      "started_at": "2026-12-03T12:00:02.000Z",
+      "completed_at": "2026-12-03T12:00:03.000Z",
+      "effectum_signature": "YBXi9ZQ9JNRyVecP4IpoP1kG/DZY3MPueI/N+A2akaxa0ciw+F9Yhxj8PGXirxS4mDIGqX44yvMxYegR36rwAw==",
+      "log_root": "c72cf6cb91a09b2b632aa0265db8f4827f7d454785fff64517753b0de7e0ca03"
+    }
+  ],
+  "merkle_entries": [
+    {
+      "index": 0,
+      "stepId": "step-1",
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "stepHash": "c72cf6cb91a09b2b632aa0265db8f4827f7d454785fff64517753b0de7e0ca03",
+      "payload": {
+        "stepId": "step-1",
+        "effectTag": "demo.effect",
+        "request": {
+          "action": "canonicalization-v1",
+          "n": 1
+        },
+        "result": {
+          "ok": true
+        },
+        "stateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "executionRecordCommit": {
+          "record_id": "rec-reuse-split-b",
+          "auth_id": "auth-case-1",
+          "record_digest": "a457b54970bad7bd6f91e6e4670dcd14c56e9d044401a2f8dddba4b0604d1948"
+        }
+      }
+    }
+  ]
+}

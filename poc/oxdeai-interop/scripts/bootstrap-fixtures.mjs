@@ -3,6 +3,7 @@ import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { signAuthorizationEd25519 } from "@oxdeai/core";
+import { digestExecutionRecord } from "../src/execution-record.mjs";
 import { canonicalJSON } from "../src/canonical-json.mjs";
 import { hashPayload, GENESIS } from "../src/merkle.mjs";
 
@@ -69,23 +70,41 @@ function signedAllow(overrides) {
 
 const allowAuth = signedAllow({ auth_id: "auth-case-1", nonce: "nonce-case-1" });
 
-const stepPayload = {
-  stepId: "step-1",
-  effectTag: "demo.effect",
-  request: { action: "canonicalization-v1", n: 1 },
-  result: { ok: true },
-  stateDigest: executedDigest,
-};
-const stepHash = hashPayload(GENESIS, stepPayload);
-const merkleEntries = [
-  {
-    index: 0,
-    stepId: "step-1",
-    prevHash: GENESIS,
-    stepHash,
-    payload: stepPayload,
-  },
-];
+function buildMerkleForRecords(records) {
+  let prev = GENESIS;
+  const entries = [];
+  for (let i = 0; i < records.length; i += 1) {
+    const record = records[i];
+    const stepPayload = {
+      stepId: `step-${i + 1}`,
+      effectTag: "demo.effect",
+      request: { action: "canonicalization-v1", n: i + 1 },
+      result: { ok: true },
+      stateDigest: record.executed_digest ?? executedDigest,
+      executionRecordCommit: {
+        record_id: record.record_id,
+        auth_id: record.auth_id,
+        record_digest: digestExecutionRecord(record),
+      },
+    };
+    const stepHash = hashPayload(prev, stepPayload);
+    entries.push({
+      index: i,
+      stepId: stepPayload.stepId,
+      prevHash: prev,
+      stepHash,
+      payload: stepPayload,
+    });
+    prev = stepHash;
+  }
+  return { entries, logRoot: prev };
+}
+
+function attachMerkle(signedRecords) {
+  const { entries, logRoot } = buildMerkleForRecords(signedRecords);
+  const execution_records = signedRecords.map((record) => ({ ...record, log_root: logRoot }));
+  return { execution_records, merkle_entries: entries };
+}
 
 function signedRecord(record, privatePkcs8Base64) {
   const copy = { ...record };
@@ -102,10 +121,11 @@ const record1 = signedRecord(
     outcome: "EXECUTED",
     started_at: "2026-12-03T12:00:00.000Z",
     completed_at: "2026-12-03T12:00:01.000Z",
-    log_root: stepHash,
   },
   keys.effectum_private_pkcs8_base64,
 );
+
+const case1Merkle = attachMerkle([record1]);
 
 writeFileSync(
   join(fixturesDir, "case-1-executed.json"),
@@ -115,8 +135,7 @@ writeFileSync(
       at: 1_764_400_100,
       expect: { outcome: "EXECUTED" },
       authorization: allowAuth,
-      execution_records: [record1],
-      merkle_entries: merkleEntries,
+      ...case1Merkle,
     },
     null,
     2,
@@ -196,6 +215,8 @@ const indetRecord = signedRecord(
   keys.effectum_private_pkcs8_base64,
 );
 
+const indetMerkle = attachMerkle([indetRecord]);
+
 writeFileSync(
   join(fixturesDir, "edge-indeterminate.json"),
   JSON.stringify(
@@ -204,8 +225,35 @@ writeFileSync(
       at: 1_764_400_100,
       expect: { outcome: "INDETERMINATE" },
       authorization: indetAuth,
-      execution_records: [indetRecord],
-      merkle_entries: merkleEntries,
+      ...indetMerkle,
+    },
+    null,
+    2,
+  ),
+);
+
+const indetMismatchRecord = signedRecord(
+  {
+    record_id: "rec-indeterminate-digest-mismatch",
+    auth_id: indetAuth.auth_id,
+    intent_hash: intentHash,
+    executed_digest: tamperedExecutedDigest,
+    outcome: "INDETERMINATE",
+    started_at: "2026-12-03T12:00:00.000Z",
+    completed_at: null,
+  },
+  keys.effectum_private_pkcs8_base64,
+);
+
+writeFileSync(
+  join(fixturesDir, "edge-indeterminate-digest-mismatch.json"),
+  JSON.stringify(
+    {
+      case_id: "edge-indeterminate-digest-mismatch",
+      at: 1_764_400_100,
+      expect: { should_fail_verification: true },
+      authorization: indetAuth,
+      ...attachMerkle([indetMismatchRecord]),
     },
     null,
     2,
@@ -234,13 +282,14 @@ writeFileSync(
       at: 1_764_400_100,
       expect: { should_fail_verification: true },
       authorization: allowAuth,
-      execution_records: [mismatchRecord],
-      merkle_entries: merkleEntries,
+      ...attachMerkle([mismatchRecord]),
     },
     null,
     2,
   ),
 );
+
+const reuseMerkle = attachMerkle([record1, reuseRecord2]);
 
 writeFileSync(
   join(fixturesDir, "edge-auth-reuse-detect.json"),
@@ -248,10 +297,34 @@ writeFileSync(
     {
       case_id: "edge-auth-reuse-detect",
       at: 1_764_400_100,
-      expect: { allow_auth_reuse: false, should_fail_verification: true },
+      expect: { should_fail_verification: true },
       authorization: allowAuth,
-      execution_records: [record1, reuseRecord2],
-      merkle_entries: merkleEntries,
+      ...reuseMerkle,
+    },
+    null,
+    2,
+  ),
+);
+
+const reuseSplitRecord = signedRecord(
+  {
+    ...record1,
+    record_id: "rec-reuse-split-b",
+    started_at: "2026-12-03T12:00:02.000Z",
+    completed_at: "2026-12-03T12:00:03.000Z",
+  },
+  keys.effectum_private_pkcs8_base64,
+);
+
+writeFileSync(
+  join(fixturesDir, "edge-auth-reuse-split-b.json"),
+  JSON.stringify(
+    {
+      case_id: "edge-auth-reuse-split-b",
+      at: 1_764_400_100,
+      expect: { outcome: "EXECUTED" },
+      authorization: allowAuth,
+      ...attachMerkle([reuseSplitRecord]),
     },
     null,
     2,
@@ -274,8 +347,7 @@ writeFileSync(
         effectum_public_spki_base64: keys.untrusted_runtime_public_spki_base64,
       },
       authorization: allowAuth,
-      execution_records: [untrustedRecord],
-      merkle_entries: merkleEntries,
+      ...attachMerkle([untrustedRecord]),
     },
     null,
     2,

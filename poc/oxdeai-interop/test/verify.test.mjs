@@ -53,6 +53,44 @@ test("digest mismatch fixture fails closed", () => {
   assert.match(result.reason ?? "", /executed_digest must equal intent_hash/i);
 });
 
+test("indeterminate digest mismatch fails closed", () => {
+  const bundle = load("edge-indeterminate-digest-mismatch.json");
+  const result = verify(bundle);
+  assert.equal(result.ok, false);
+  assert.match(result.reason ?? "", /executed_digest must equal intent_hash/i);
+});
+
+test("indeterminate outcome is explicit in verifier result", () => {
+  const bundle = load("edge-indeterminate.json");
+  const result = verify(bundle);
+  assert.equal(result.ok, true);
+  assert.equal(result.outcome, "INDETERMINATE");
+  assert.equal(result.authorization, "consumed");
+});
+
+test("bundle expect.allow_auth_reuse is not trusted", () => {
+  const bundle = load("edge-auth-reuse-detect.json");
+  const withFlag = verifyFixtureBundle(bundle, {
+    trustedKeys,
+    at: bundle.at,
+    issuerPubkeySpkiBase64: trustedKeys.issuer_public_spki_base64,
+    runtimePubkeySpkiBase64: trustedKeys.runtime_public_spki_base64,
+    allowAuthReuse: true,
+  });
+  assert.equal(withFlag.ok, true);
+  const withoutFlag = verify(bundle);
+  assert.equal(withoutFlag.ok, false);
+});
+
+test("auth reuse is detected per bundle only", () => {
+  const a = verify(load("case-1-executed.json"));
+  const b = verify(load("edge-auth-reuse-split-b.json"));
+  assert.equal(a.ok, true);
+  assert.equal(b.ok, true);
+  assert.equal(a.case_id, "case-1-executed");
+  assert.equal(b.case_id, "edge-auth-reuse-split-b");
+});
+
 test("untrusted runtime key fixture fails closed", () => {
   const bundle = load("case-untrusted-runtime-key.json");
   const result = verify(bundle);

@@ -1,5 +1,6 @@
 import { canonicalJSON } from "./canonical-json.mjs";
 import { verifyEd25519 } from "./crypto-ed25519.mjs";
+import { digestBindingViolatesIntent, digestExecutionRecord } from "./execution-record.mjs";
 import { verifyMerkleChain } from "./merkle.mjs";
 import { verifyOxDeAIAuthorizationSignature } from "./oxdeai-auth-signature.mjs";
 
@@ -26,7 +27,7 @@ function stripField(obj, field) {
 }
 
 function verifyEffectumRecordSignature(record, publicKeySpkiBase64) {
-  const payload = stripField(record, "effectum_signature");
+  const payload = stripField(stripField(record, "effectum_signature"), "log_root");
   const message = canonicalJSON(payload);
   if (!record.effectum_signature) {
     return { ok: false, reason: "execution record missing effectum_signature" };
@@ -137,7 +138,8 @@ function evaluateTemporal(authorization, at, hasRecords, expect) {
  *   at?: number,
  *   issuerPubkeySpkiBase64?: string,
  *   runtimePubkeySpkiBase64?: string,
- *   trustedKeys?: { issuer_public_spki_base64?: string, runtime_public_spki_base64?: string }
+ *   trustedKeys?: { issuer_public_spki_base64?: string, runtime_public_spki_base64?: string },
+ *   allowAuthReuse?: boolean
  * }} options
  */
 export function verifyFixtureBundle(bundle, options = {}) {
@@ -187,15 +189,28 @@ export function verifyFixtureBundle(bundle, options = {}) {
     return { ok: false, case_id, reason: "trusted Effectum runtime public key required (--runtime-pubkey)" };
   }
 
+  let chainHead;
   if (merkle_entries?.length) {
     const chain = verifyMerkleChain(merkle_entries);
     if (!chain.ok) return { ok: false, case_id, reason: chain.reason };
-    const head = execution_records[0].log_root;
-    if (head && head !== chain.logRoot) {
-      return { ok: false, case_id, reason: "log_root does not match Merkle chain head" };
+    chainHead = chain.logRoot;
+    for (const record of execution_records) {
+      if (record.log_root && record.log_root !== chainHead) {
+        return { ok: false, case_id, reason: "log_root does not match Merkle chain head" };
+      }
+    }
+    for (const record of execution_records) {
+      if (!recordIncludedInMerkle(record, merkle_entries)) {
+        return {
+          ok: false,
+          case_id,
+          reason: "execution record not committed in Merkle chain (missing executionRecordCommit)",
+        };
+      }
     }
   }
 
+  const allowReuse = options.allowAuthReuse === true;
   const authIds = new Set();
   for (const record of execution_records) {
     const bind = bindingsMatch(authorization, record);
@@ -204,16 +219,16 @@ export function verifyFixtureBundle(bundle, options = {}) {
     const recSig = verifyEffectumRecordSignature(record, keys.runtime);
     if (!recSig.ok) return { ok: false, case_id, reason: recSig.reason };
 
-    if (authIds.has(record.auth_id) && expect?.allow_auth_reuse !== true) {
+    if (authIds.has(record.auth_id) && !allowReuse) {
       return { ok: false, case_id, reason: "duplicate auth_id reuse detected" };
     }
     authIds.add(record.auth_id);
 
-    if (record.outcome === "EXECUTED" && record.executed_digest !== record.intent_hash) {
+    if (digestBindingViolatesIntent(record)) {
       return {
         ok: false,
         case_id,
-        reason: "executed_digest must equal intent_hash when outcome is EXECUTED",
+        reason: "executed_digest must equal intent_hash when outcome is EXECUTED or INDETERMINATE",
       };
     }
   }
@@ -222,5 +237,21 @@ export function verifyFixtureBundle(bundle, options = {}) {
     return { ok: false, case_id, reason: `expected outcome ${expect.outcome}` };
   }
 
-  return { ok: true, case_id, phase: temporal.phase };
+  const outcome = execution_records[0].outcome;
+  return {
+    ok: true,
+    case_id,
+    phase: temporal.phase,
+    outcome,
+    authorization: outcome === "EXECUTED" || outcome === "INDETERMINATE" ? "consumed" : "unknown",
+  };
+}
+
+function recordIncludedInMerkle(record, merkleEntries) {
+  const digest = digestExecutionRecord(record);
+  return merkleEntries.some((entry) => {
+    const commit = entry.payload?.executionRecordCommit;
+    if (!commit) return false;
+    return commit.record_id === record.record_id && commit.record_digest === digest;
+  });
 }
