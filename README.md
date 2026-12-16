@@ -5,6 +5,8 @@
 [![build](https://github.com/mwatso12026-bit/Effectum/actions/workflows/verify.yml/badge.svg)](https://github.com/mwatso12026-bit/Effectum/actions/workflows/verify.yml)
 [![OxDeAI interop](https://github.com/mwatso12026-bit/Effectum/actions/workflows/oxdeai-poc-verify.yml/badge.svg)](https://github.com/mwatso12026-bit/Effectum/actions/workflows/oxdeai-poc-verify.yml)
 
+<img src="docs/assets/effectum-logo.png" width="180" alt="Effectum" />
+
 <img src="docs/assets/hero-banner.png" width="100%" alt="Effectum — free MIT harness on npm; Effectum Pro at effectum-pro.com" />
 
 </div>
