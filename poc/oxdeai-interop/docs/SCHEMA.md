@@ -48,15 +48,36 @@ Ed25519-signed (`effectum_signature`) under the **trusted runtime public key** s
 | `auth_id` | string | Must match ALLOW `auth_id` |
 | `intent_hash` | string | Must match ALLOW `intent_hash` |
 | `executed_digest` | string | SHA-256 of `canonicalization-v1(action actually executed)` |
-| `outcome` | enum | `EXECUTED`, `NOT_PRODUCED`, `INDETERMINATE`, `REFUSED` |
-| `started_at` | string (ISO-8601) | |
+| `outcome` | `"EXECUTED"` \| `"INDETERMINATE"` | Closed enum. Any other value, casing, or omission fails verification before digest binding. |
+| `started_at` | string (ISO-8601) | Dispatch time. Unix seconds must satisfy `issued_at <= started_at < expiry`. |
 | `completed_at` | string \| null | |
+| `resolves_record_id` | string | Optional. Earlier `record_id` in this bundle whose outcome is `INDETERMINATE`. |
 | `log_root` | string | Merkle chain head covering this record |
 | `effectum_signature` | string (base64) | |
 
 ### Case 1 binding
 
-When `outcome` is `EXECUTED` or `INDETERMINATE`, the verifier requires `executed_digest === intent_hash` (dispatch was authorized for those action bytes). A mismatch indicates the action changed after authorization.
+`outcome` is checked against `{"EXECUTED", "INDETERMINATE"}` before digest binding. For both of those outcomes, `executed_digest` must equal `intent_hash`. A mismatch indicates the action changed after authorization.
+
+### Dispatch time vs verification clock
+
+Every execution record's `started_at` must fall inside `[authorization.issued_at, authorization.expiry)`. The verification clock `at` decides pending vs expired only when `execution_records` is empty. A bundle whose records started inside that window stays valid when audited after `expiry`.
+
+### Audience
+
+`expectedAudience` is an out-of-band verifier input, with the issuer and runtime public keys. `authorization.audience` must equal it. A missing or different value fails closed. `--all` passes the fixture audience `effectum-runtime-poc` when `--audience` is omitted. `expect.allow_auth_reuse` and `expect.deny` are fixture metadata. They do not authorize reuse and they do not replace a verified `deny_decision`.
+
+### Resolution
+
+A record may set `resolves_record_id` once for an earlier `INDETERMINATE` record in the same bundle. Both records must share `auth_id`, `intent_hash`, and `executed_digest`. That resolution does not count as authorization reuse. Resolving an `EXECUTED` record, a missing or later record, or the same indeterminate record twice fails.
+
+### Result payloads
+
+- Executed ALLOW: `{ ok: true, decision: "ALLOW", outcome, chain: "verified", authorization: "<auth_id>" }`. `outcome` is the final record.
+- Pending ALLOW (no records, `at < expiry`): `{ ok: true, decision: "ALLOW", phase: "pending", authorization: "<auth_id>" }`.
+- Expired with no records: `{ ok: true, decision: "ALLOW", phase: "expired_unfulfilled", authorization: "<auth_id>" }`.
+- Unsigned `deny_decision`: `{ ok: true, decision: "DENY" }`.
+- Failure: `{ ok: false, reason }`.
 
 ### Merkle `executionRecordCommit`
 

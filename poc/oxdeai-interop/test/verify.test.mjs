@@ -22,6 +22,7 @@ function verify(bundle) {
     at: bundle.at,
     issuerPubkeySpkiBase64: trustedKeys.issuer_public_spki_base64,
     runtimePubkeySpkiBase64: trustedKeys.runtime_public_spki_base64,
+    expectedAudience: "effectum-runtime-poc",
   });
 }
 
@@ -65,7 +66,9 @@ test("indeterminate outcome is explicit in verifier result", () => {
   const result = verify(bundle);
   assert.equal(result.ok, true);
   assert.equal(result.outcome, "INDETERMINATE");
-  assert.equal(result.authorization, "consumed");
+  assert.equal(result.authorization, "auth-edge-indeterminate");
+  assert.equal(result.decision, "ALLOW");
+  assert.equal(result.chain, "verified");
 });
 
 test("bundle expect.allow_auth_reuse is not trusted", () => {
@@ -75,6 +78,7 @@ test("bundle expect.allow_auth_reuse is not trusted", () => {
     at: bundle.at,
     issuerPubkeySpkiBase64: trustedKeys.issuer_public_spki_base64,
     runtimePubkeySpkiBase64: trustedKeys.runtime_public_spki_base64,
+    expectedAudience: "effectum-runtime-poc",
     allowAuthReuse: true,
   });
   assert.equal(withFlag.ok, true);
