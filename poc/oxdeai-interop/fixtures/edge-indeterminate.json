@@ -26,10 +26,10 @@
       "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "executed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "outcome": "INDETERMINATE",
-      "started_at": "2026-12-03T12:00:00.000Z",
+      "started_at": "2025-11-29T07:06:50.000Z",
       "completed_at": null,
-      "effectum_signature": "3Q1WLRuwFv5x4uwaY46kOX7A9dVoFo/HHeJpr4bPGFj2EvRw/84sszaDa4OJGjpSLZdm+5rzA2cKCKmdSooYAg==",
-      "log_root": "05bf55d45432c2e6e6c847d724a0bcdc2766ac67a3f6239ae7f474998faaac18"
+      "effectum_signature": "bMw9gxMxpV3oNJVnnkdDDxZ4y/taV/j80yPXrtslAanhtn/mh0SpOKtGuurN2ramzbKQi1NegcTRjv0gHA2YAA==",
+      "log_root": "9fae1110011110aff83b39a1b78260505a686bad2806dbf3cc96909691e91cd7"
     }
   ],
   "merkle_entries": [
@@ -37,7 +37,7 @@
       "index": 0,
       "stepId": "step-1",
       "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "stepHash": "05bf55d45432c2e6e6c847d724a0bcdc2766ac67a3f6239ae7f474998faaac18",
+      "stepHash": "9fae1110011110aff83b39a1b78260505a686bad2806dbf3cc96909691e91cd7",
       "payload": {
         "stepId": "step-1",
         "effectTag": "demo.effect",
@@ -52,7 +52,7 @@
         "executionRecordCommit": {
           "record_id": "rec-indeterminate",
           "auth_id": "auth-edge-indeterminate",
-          "record_digest": "9ffbf6b7b004e7a1d4d1bfe700193e8ff9d61e9aa1ec196f3eeb8173d441acdd"
+          "record_digest": "1f1ff8cec5f3753efc11f5eff6749a6ffe8a48a11e24676cfd1339b368c372dd"
         }
       }
     }

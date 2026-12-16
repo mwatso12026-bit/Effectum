@@ -1,6 +1,6 @@
 import { canonicalJSON } from "./canonical-json.mjs";
 import { verifyEd25519 } from "./crypto-ed25519.mjs";
-import { digestBindingViolatesIntent, digestExecutionRecord } from "./execution-record.mjs";
+import { DISPATCH_OUTCOMES, digestBindingViolatesIntent, digestExecutionRecord } from "./execution-record.mjs";
 import { verifyMerkleChain } from "./merkle.mjs";
 import { verifyOxDeAIAuthorizationSignature } from "./oxdeai-auth-signature.mjs";
 
@@ -110,26 +110,33 @@ function resolveClock(options) {
   return { ok: true, at };
 }
 
-function evaluateTemporal(authorization, at, hasRecords, expect) {
+function evaluateTemporal(authorization, at, hasRecords) {
   if (at < authorization.issued_at) {
     return { ok: false, reason: "authorization not yet valid at verification time" };
   }
   const expired = at >= authorization.expiry;
   if (!hasRecords) {
-    if (expect?.unfulfilled === true) {
-      if (!expired) return { ok: false, reason: "expected expired unfulfilled authorization" };
-      return { ok: true, phase: "expired_unfulfilled" };
-    }
-    if (expect?.pending === true) {
-      if (expired) return { ok: false, reason: "expected pending authorization but authorization expired" };
-      return { ok: true, phase: "pending" };
-    }
-    return { ok: false, reason: "ALLOW without execution records requires expect.pending or expect.unfulfilled" };
+    return { ok: true, phase: expired ? "expired_unfulfilled" : "pending" };
   }
-  if (expired) {
-    return { ok: false, reason: "authorization expired before execution at verification time" };
+  return { ok: true, phase: expired ? "audited" : "active" };
+}
+
+function startedAtSeconds(record) {
+  if (typeof record.started_at !== "string") return null;
+  const ms = Date.parse(record.started_at);
+  if (!Number.isFinite(ms)) return null;
+  return Math.floor(ms / 1000);
+}
+
+function requireAudience(authorization, options) {
+  const expected = options.expectedAudience;
+  if (expected == null || expected === "") {
+    return { ok: false, reason: "expected audience required (--audience)" };
   }
-  return { ok: true, phase: "active" };
+  if (authorization.audience !== expected) {
+    return { ok: false, reason: `audience_mismatch: expected "${expected}", got "${authorization.audience ?? ""}"` };
+  }
+  return { ok: true };
 }
 
 /**
@@ -139,20 +146,21 @@ function evaluateTemporal(authorization, at, hasRecords, expect) {
  *   issuerPubkeySpkiBase64?: string,
  *   runtimePubkeySpkiBase64?: string,
  *   trustedKeys?: { issuer_public_spki_base64?: string, runtime_public_spki_base64?: string },
- *   allowAuthReuse?: boolean
+ *   allowAuthReuse?: boolean,
+ *   expectedAudience?: string
  * }} options
  */
 export function verifyFixtureBundle(bundle, options = {}) {
   const { case_id, expect, authorization, deny_decision, execution_records, merkle_entries } =
     bundle;
 
-  if (expect?.deny === true) {
+  if (deny_decision || expect?.deny === true) {
     const deny = verifyDenyDecision(deny_decision);
     if (!deny.ok) return { ok: false, case_id, reason: deny.reason };
     if (execution_records?.length) {
       return { ok: false, case_id, reason: "DENY must not include execution records" };
     }
-    return { ok: true, case_id };
+    return { ok: true, case_id, decision: "DENY" };
   }
 
   if (!authorization) {
@@ -174,19 +182,26 @@ export function verifyFixtureBundle(bundle, options = {}) {
   const authSig = verifyOxDeAIAuthorizationSignature(authorization, keys.issuer);
   if (!authSig.ok) return { ok: false, case_id, reason: authSig.reason };
 
+  const audience = requireAudience(authorization, options);
+  if (!audience.ok) return { ok: false, case_id, reason: audience.reason };
+
   if (authorization.decision === "DENY") {
     return { ok: false, case_id, reason: "DENY must use deny_decision, not signed authorization" };
   }
 
   const hasRecords = Boolean(execution_records?.length);
-  const temporal = evaluateTemporal(authorization, clock.at, hasRecords, expect);
+  const temporal = evaluateTemporal(authorization, clock.at, hasRecords);
   if (!temporal.ok) return { ok: false, case_id, reason: temporal.reason };
   if (!hasRecords) {
-    return { ok: true, case_id, phase: temporal.phase };
+    return { ok: true, case_id, decision: "ALLOW", phase: temporal.phase, authorization: authorization.auth_id };
   }
 
   if (!keys.runtime) {
     return { ok: false, case_id, reason: "trusted Effectum runtime public key required (--runtime-pubkey)" };
+  }
+
+  if (!merkle_entries?.length) {
+    return { ok: false, case_id, reason: "missing_merkle_chain_for_executed_records" };
   }
 
   let chainHead;
@@ -211,18 +226,23 @@ export function verifyFixtureBundle(bundle, options = {}) {
   }
 
   const allowReuse = options.allowAuthReuse === true;
-  const authIds = new Set();
+  const recordsById = new Map();
+  const resolvedBy = new Map();
+  let primaryExecutions = 0;
   for (const record of execution_records) {
+    if (recordsById.has(record.record_id)) {
+      return { ok: false, case_id, reason: `duplicate_record_id: ${record.record_id}` };
+    }
+
     const bind = bindingsMatch(authorization, record);
     if (!bind.ok) return { ok: false, case_id, reason: bind.reason };
 
     const recSig = verifyEffectumRecordSignature(record, keys.runtime);
     if (!recSig.ok) return { ok: false, case_id, reason: recSig.reason };
 
-    if (authIds.has(record.auth_id) && !allowReuse) {
-      return { ok: false, case_id, reason: "duplicate auth_id reuse detected" };
+    if (typeof record.outcome !== "string" || !DISPATCH_OUTCOMES.has(record.outcome)) {
+      return { ok: false, case_id, reason: `invalid_outcome: ${String(record.outcome)}` };
     }
-    authIds.add(record.auth_id);
 
     if (digestBindingViolatesIntent(record)) {
       return {
@@ -231,19 +251,62 @@ export function verifyFixtureBundle(bundle, options = {}) {
         reason: "executed_digest must equal intent_hash when outcome is EXECUTED or INDETERMINATE",
       };
     }
+
+    const startedSec = startedAtSeconds(record);
+    if (startedSec == null) {
+      return { ok: false, case_id, reason: `invalid_started_at on ${record.record_id}` };
+    }
+    if (startedSec < authorization.issued_at || startedSec >= authorization.expiry) {
+      return {
+        ok: false,
+        case_id,
+        reason: `started_at_outside_validity_window: ${record.started_at} not in [${authorization.issued_at}, ${authorization.expiry})`,
+      };
+    }
+
+    const resolvesId = record.resolves_record_id ?? record.resolves;
+    if (resolvesId !== undefined) {
+      const target = recordsById.get(resolvesId);
+      if (!target) {
+        return { ok: false, case_id, reason: `resolves_unknown_or_later_record: ${resolvesId}` };
+      }
+      if (target.outcome !== "INDETERMINATE") {
+        return { ok: false, case_id, reason: `resolves_non_indeterminate_record: ${resolvesId}` };
+      }
+      if (resolvedBy.has(resolvesId)) {
+        return { ok: false, case_id, reason: `indeterminate_record_already_resolved: ${resolvesId}` };
+      }
+      if (
+        target.auth_id !== record.auth_id ||
+        target.intent_hash !== record.intent_hash ||
+        target.executed_digest !== record.executed_digest
+      ) {
+        return { ok: false, case_id, reason: `resolution_binding_mismatch for ${resolvesId}` };
+      }
+      resolvedBy.set(resolvesId, record.record_id);
+    } else {
+      primaryExecutions += 1;
+      if (primaryExecutions > 1 && !allowReuse) {
+        return { ok: false, case_id, reason: "duplicate auth_id reuse detected" };
+      }
+    }
+
+    recordsById.set(record.record_id, record);
   }
 
   if (expect?.outcome && execution_records[0].outcome !== expect.outcome) {
     return { ok: false, case_id, reason: `expected outcome ${expect.outcome}` };
   }
 
-  const outcome = execution_records[0].outcome;
+  const finalRecord = execution_records[execution_records.length - 1];
   return {
     ok: true,
     case_id,
     phase: temporal.phase,
-    outcome,
-    authorization: outcome === "EXECUTED" || outcome === "INDETERMINATE" ? "consumed" : "unknown",
+    decision: "ALLOW",
+    outcome: finalRecord.outcome,
+    chain: "verified",
+    authorization: authorization.auth_id,
   };
 }
 
