@@ -48,5 +48,5 @@ jobs:
             exit 0
           fi
           curl -sS -X POST -H "Content-Type: application/json" \
-            -d '{"content":"Effectum core checks passed on main."}' \
+            -d '{"content":"Effectum core checks passed on main.","thread_name":"Core checks passed"}' \
             "$DISCORD_WEBHOOK_URL"
