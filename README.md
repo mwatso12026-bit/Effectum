@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/effectum-logo.png" width="180" alt="Effectum" />
+
 [![npm](https://img.shields.io/npm/v/@effectumcore/effectum?style=for-the-badge&label=%40effectumcore%2Feffectum&color=e11d2e&logo=npm)](https://www.npmjs.com/package/@effectumcore/effectum)
 [![license: MIT](https://img.shields.io/badge/license-MIT-050505?style=for-the-badge&labelColor=e11d2e)](LICENSE)
 [![build](https://github.com/mwatso12026-bit/Effectum/actions/workflows/verify.yml/badge.svg)](https://github.com/mwatso12026-bit/Effectum/actions/workflows/verify.yml)

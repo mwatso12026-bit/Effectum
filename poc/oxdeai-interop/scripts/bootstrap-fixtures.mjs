@@ -1,4 +1,4 @@
-import { createHash, generateKeyPairSync, createPrivateKey, sign } from "node:crypto";
+import { createHash, createPrivateKey, sign } from "node:crypto";
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,18 +10,9 @@ import { hashPayload, GENESIS } from "../src/merkle.mjs";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixturesDir = join(__dirname, "../fixtures");
 
-const issuer = generateKeyPairSync("ed25519");
-const effectum = generateKeyPairSync("ed25519");
-const untrustedRuntime = generateKeyPairSync("ed25519");
-const issuerPrivatePem = issuer.privateKey.export({ format: "pem", type: "pkcs8" });
-
-function exportSpki(keypair) {
-  return keypair.publicKey.export({ format: "der", type: "spki" }).toString("base64");
-}
-
-function exportPkcs8(keypair) {
-  return keypair.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64");
-}
+const storedKeysPath = join(fixturesDir, "keys.TEST-ONLY.json");
+const storedKeys = JSON.parse(readFileSync(storedKeysPath, "utf8"));
+const issuerPrivatePem = storedKeys.issuer_private_pem;
 
 function signPayload(privatePkcs8Base64, payloadObj, fieldToOmit) {
   const copy = { ...payloadObj };
@@ -36,12 +27,12 @@ function signPayload(privatePkcs8Base64, payloadObj, fieldToOmit) {
 }
 
 const keys = {
-  issuer_public_spki_base64: exportSpki(issuer),
-  runtime_public_spki_base64: exportSpki(effectum),
+  issuer_public_spki_base64: storedKeys.issuer_public_spki_base64,
+  runtime_public_spki_base64: storedKeys.runtime_public_spki_base64,
   issuer_private_pem: issuerPrivatePem,
-  effectum_private_pkcs8_base64: exportPkcs8(effectum),
-  untrusted_runtime_public_spki_base64: exportSpki(untrustedRuntime),
-  untrusted_runtime_private_pkcs8_base64: exportPkcs8(untrustedRuntime),
+  effectum_private_pkcs8_base64: storedKeys.effectum_private_pkcs8_base64,
+  untrusted_runtime_public_spki_base64: storedKeys.untrusted_runtime_public_spki_base64,
+  untrusted_runtime_private_pkcs8_base64: storedKeys.untrusted_runtime_private_pkcs8_base64,
 };
 
 mkdirSync(fixturesDir, { recursive: true });
@@ -119,8 +110,8 @@ const record1 = signedRecord(
     intent_hash: intentHash,
     executed_digest: executedDigest,
     outcome: "EXECUTED",
-    started_at: "2026-12-03T12:00:00.000Z",
-    completed_at: "2026-12-03T12:00:01.000Z",
+    started_at: "2025-11-29T07:06:50.000Z",
+    completed_at: "2025-11-29T07:06:51.000Z",
   },
   keys.effectum_private_pkcs8_base64,
 );
@@ -239,7 +230,7 @@ const indetMismatchRecord = signedRecord(
     intent_hash: intentHash,
     executed_digest: tamperedExecutedDigest,
     outcome: "INDETERMINATE",
-    started_at: "2026-12-03T12:00:00.000Z",
+    started_at: "2025-11-29T07:06:50.000Z",
     completed_at: null,
   },
   keys.effectum_private_pkcs8_base64,
@@ -310,8 +301,8 @@ const reuseSplitRecord = signedRecord(
   {
     ...record1,
     record_id: "rec-reuse-split-b",
-    started_at: "2026-12-03T12:00:02.000Z",
-    completed_at: "2026-12-03T12:00:03.000Z",
+    started_at: "2025-11-29T07:06:52.000Z",
+    completed_at: "2025-11-29T07:06:53.000Z",
   },
   keys.effectum_private_pkcs8_base64,
 );

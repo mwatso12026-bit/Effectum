@@ -26,10 +26,10 @@
       "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "executed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "outcome": "EXECUTED",
-      "started_at": "2026-12-03T12:00:00.000Z",
-      "completed_at": "2026-12-03T12:00:01.000Z",
-      "effectum_signature": "N1EiGYScdLqY2DnconGQfw8Gve/sLQ4UaeUiFVwelei7VBjVJPW1uBukwz3Lu3TfDebnWMb7Mb5CzuZGLKbmCA==",
-      "log_root": "e1a71460388ad00e10e6587787c60109d0a3c87744c389868473cda0b0200740"
+      "started_at": "2025-11-29T07:06:50.000Z",
+      "completed_at": "2025-11-29T07:06:51.000Z",
+      "effectum_signature": "p25fFyEmixOqcpQA66bspeb8DDeAOj1mLe5hCNzqI9VI6maPT6TKF3WybVYCuSHRv45NxINNBqjjsCR/cijwCQ==",
+      "log_root": "095daaa7da1ea941903c5805dd477a19e14b6ec0c20fd0b3ab4a4c81d1b2dd05"
     }
   ],
   "merkle_entries": [
@@ -37,7 +37,7 @@
       "index": 0,
       "stepId": "step-1",
       "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "stepHash": "e1a71460388ad00e10e6587787c60109d0a3c87744c389868473cda0b0200740",
+      "stepHash": "095daaa7da1ea941903c5805dd477a19e14b6ec0c20fd0b3ab4a4c81d1b2dd05",
       "payload": {
         "stepId": "step-1",
         "effectTag": "demo.effect",
@@ -52,7 +52,7 @@
         "executionRecordCommit": {
           "record_id": "rec-case-1",
           "auth_id": "auth-case-1",
-          "record_digest": "34087118f3f8a29d663465075ee7d7b62ee20e60d6d0dfcf55cc53693d804c83"
+          "record_digest": "20f0bc461ca94a293a3f75e861bac09f279d8a65675ae1963f4b7464b785c01b"
         }
       }
     }

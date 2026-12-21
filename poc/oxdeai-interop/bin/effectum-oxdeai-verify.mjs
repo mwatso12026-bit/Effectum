@@ -27,7 +27,7 @@ function printUsage() {
   console.error(`Usage:
   effectum-oxdeai-verify --all
     [--trusted-keys <path>] [--issuer-pubkey <path|pem|b64>]
-    [--runtime-pubkey <path|pem|b64>] [--at <unix_seconds>] [--allow-auth-reuse]
+    [--runtime-pubkey <path|pem|b64>] [--audience <string>] [--at <unix_seconds>] [--allow-auth-reuse]
 
   (Test only: --allow-auth-reuse permits duplicate auth_id within one bundle.)
 
@@ -44,6 +44,7 @@ function parseArgs(argv) {
   let runtimePubkeyArg;
   let atOverride;
   let allowAuthReuse = false;
+  let audience;
   let sawTrustedKeysOpt = false;
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -72,6 +73,10 @@ function parseArgs(argv) {
       }
       continue;
     }
+    if (arg === "--audience") {
+      audience = argv[++i];
+      continue;
+    }
     if (arg === "--allow-auth-reuse") {
       allowAuthReuse = true;
       continue;
@@ -89,7 +94,11 @@ function parseArgs(argv) {
     }
   }
 
-  return { paths, all, trustedKeysPath, issuerPubkeyArg, runtimePubkeyArg, atOverride, allowAuthReuse };
+  if (all && audience == null) {
+    audience = "effectum-runtime-poc";
+  }
+
+  return { paths, all, trustedKeysPath, issuerPubkeyArg, runtimePubkeyArg, atOverride, allowAuthReuse, audience };
 }
 
 async function loadFixture(path) {
@@ -121,6 +130,9 @@ function requireTrustOutsideAll(config) {
   }
   if (config.atOverride === undefined) {
     throw new Error("--at <unix_seconds> is required outside --all");
+  }
+  if (!config.audience) {
+    throw new Error("--audience <string> is required outside --all");
   }
 }
 
@@ -175,6 +187,7 @@ async function main() {
       runtimePubkeySpkiBase64,
       trustedKeys,
       allowAuthReuse: config.allowAuthReuse,
+      expectedAudience: config.audience,
     });
     if (expectFail) {
       if (!result.ok) {
