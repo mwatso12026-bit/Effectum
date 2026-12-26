@@ -34,3 +34,19 @@ jobs:
         run: node scripts/smoke-mcp.mjs
       - name: Verify publish package and MCP executable
         run: node scripts/verify-package.mjs
+
+  discord:
+    needs: verify
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tell Discord the core checks passed
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            exit 0
+          fi
+          curl -sS -X POST -H "Content-Type: application/json" \
+            -d '{"content":"Effectum core checks passed on main.","thread_name":"Core checks passed"}' \
+            "$DISCORD_WEBHOOK_URL"
